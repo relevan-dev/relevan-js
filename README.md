@@ -2,20 +2,20 @@
 
 JavaScript and React clients for [Relevan](https://relevan.dev) search. They call the public search routes of an index with a publishable key, so a public web page can search an index with no server in between.
 
-| Package                              | What it is                                                                                                                                                              |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@relevan/client`](packages/client) | A small, browser-safe client for the public routes: search, click tracking, and the behavior event collector (also as a script tag). No dependencies.                   |
-| [`@relevan/react`](packages/react)   | React on top of `@relevan/client`: a DocSearch adapter, the `useRelevanSearch` hook, the `<AskYourAgent>` button with an MCP connect panel, and the agent-link helpers. |
+| Package                                  | What it is                                                                                                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@relevan-dev/client`](packages/client) | A small, browser-safe client for the public routes: search, click tracking, and the behavior event collector (also as a script tag). No dependencies.                       |
+| [`@relevan-dev/react`](packages/react)   | React on top of `@relevan-dev/client`: a DocSearch adapter, the `useRelevanSearch` hook, the `<AskYourAgent>` button with an MCP connect panel, and the agent-link helpers. |
 
 ## Install
 
 ```sh
-npm install @relevan/react
+npm install @relevan-dev/react
 # Only for the DocSearch adapter:
 npm install @docsearch/react @docsearch/css
 ```
 
-Without React, install `@relevan/client` alone.
+Without React, install `@relevan-dev/client` alone.
 
 You need a publishable key (`relevan_pub_...`) for the index, with the origins of your site in its allowed origins. The Relevan console creates it on the index page. The key can only search the index and post feedback to it, so it is safe in the page.
 
@@ -26,7 +26,7 @@ Replace the Algolia props of `<DocSearch>` with `relevanDocSearchProps`. The mod
 ```tsx
 import "@docsearch/css";
 import { DocSearch } from "@docsearch/react";
-import { createRelevanClient, relevanDocSearchProps } from "@relevan/react";
+import { createRelevanClient, relevanDocSearchProps } from "@relevan-dev/react";
 
 const client = createRelevanClient({
   apiBaseUrl: "https://api.relevan.dev",
@@ -41,14 +41,14 @@ export function Search() {
 }
 ```
 
-Clicks on the results go back to Relevan with the position of each result. See the [`@relevan/react` README](packages/react#docsearch-adapter) for the field mapping and the options.
+Clicks on the results go back to Relevan with the position of each result. See the [`@relevan-dev/react` README](packages/react#docsearch-adapter) for the field mapping and the options.
 
 ## Agent links and MCP
 
 `<AskYourAgent>` lets a reader take the question to their own AI assistant. Its menu opens Claude, ChatGPT, or Perplexity with a prompt that points at the keyless agent routes of the index, and its "Connect with MCP" item shows the MCP server URL of the index with the install steps:
 
 ```tsx
-import { AskYourAgent } from "@relevan/react";
+import { AskYourAgent } from "@relevan-dev/react";
 
 <AskYourAgent
   apiBaseUrl="https://api.relevan.dev"
@@ -59,10 +59,14 @@ import { AskYourAgent } from "@relevan/react";
 />;
 ```
 
-Without React, build the same links from `@relevan/react/ask-your-agent`:
+Without React, build the same links from `@relevan-dev/react/ask-your-agent`:
 
 ```ts
-import { buildAgentLink, buildAgentPrompt, buildAgentUrls } from "@relevan/react/ask-your-agent";
+import {
+  buildAgentLink,
+  buildAgentPrompt,
+  buildAgentUrls,
+} from "@relevan-dev/react/ask-your-agent";
 
 const location = { apiBaseUrl: "https://api.relevan.dev", orgSlug: "acme", indexName: "docs" };
 const href = buildAgentLink("claude", buildAgentPrompt({ ...location, question: "rate limits" }));
@@ -101,7 +105,7 @@ pnpm build:examples   # builds examples/next and examples/vite
 pnpm pack:check       # lists the files of each package tarball
 ```
 
-`@relevan/react` imports `@relevan/client` from its `dist/`, so run `pnpm build` before `lint` and `test`.
+`@relevan-dev/react` imports `@relevan-dev/client` from its `dist/`, so run `pnpm build` before `lint` and `test`.
 
 ## Releasing
 
@@ -109,7 +113,7 @@ Versions and changelogs come from [Changesets](https://github.com/changesets/cha
 
 The workflow publishes with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): GitHub Actions OIDC in the GitHub environment `npm`, with provenance, and no npm token. npm lets a package trust a workflow only after the package exists, so the first version of a new package is published by hand:
 
-1. On `main`, as an npm user with publish rights on the `@relevan` scope and two-factor authentication on:
+1. On `main`, as an npm user with publish rights in the `relevan-dev` npm organization and two-factor authentication on:
 
    ```sh
    pnpm install --frozen-lockfile
@@ -120,8 +124,8 @@ The workflow publishes with [npm trusted publishing](https://docs.npmjs.com/trus
 2. Trust the Release workflow for each new package. On npmjs.com, open the package, then Settings, Trusted Publisher, GitHub Actions: organization `relevan-dev`, repository `relevan-js`, workflow filename `release.yml`, environment `npm`, and allow `npm publish`. Or with a current npm (`npm install --global npm@latest`):
 
    ```sh
-   npm trust github @relevan/client --repo relevan-dev/relevan-js --file release.yml --env npm --allow-publish
-   npm trust github @relevan/react --repo relevan-dev/relevan-js --file release.yml --env npm --allow-publish
+   npm trust github @relevan-dev/client --repo relevan-dev/relevan-js --file release.yml --env npm --allow-publish
+   npm trust github @relevan-dev/react --repo relevan-dev/relevan-js --file release.yml --env npm --allow-publish
    ```
 
 3. Optional: in the package settings, set Publishing access to "Require two-factor authentication and disallow tokens", so only the trusted workflow and a person with two-factor authentication can publish.

@@ -1,4 +1,4 @@
-import type { SearchHit, SearchResponse } from "@relevan/client";
+import type { SearchHit, SearchResponse } from "@relevan-dev/client";
 
 /** A search hit with the fields the API always sends. */
 export function searchHit(id: string, document: Record<string, unknown>): SearchHit {

@@ -10,7 +10,7 @@
   "dependencies": {
     "@docsearch/css": "catalog:",
     "@docsearch/react": "catalog:",
-    "@relevan/react": "workspace:*",
+    "@relevan-dev/react": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

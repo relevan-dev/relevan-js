@@ -1,5 +1,5 @@
 {
-  "name": "@relevan/react",
+  "name": "@relevan-dev/react",
   "version": "0.1.0",
   "description": "React hooks, a DocSearch adapter, and agent deep links for Relevan public search",
   "keywords": [
@@ -49,7 +49,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@relevan/client": "workspace:^"
+    "@relevan-dev/client": "workspace:^"
   },
   "devDependencies": {
     "@docsearch/css": "catalog:",

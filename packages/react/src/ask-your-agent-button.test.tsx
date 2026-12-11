@@ -1,4 +1,4 @@
-import { createRelevanCollector } from "@relevan/client";
+import { createRelevanCollector } from "@relevan-dev/client";
 import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";

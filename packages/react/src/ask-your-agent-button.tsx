@@ -4,7 +4,7 @@ import {
   type PublicIndexLocation,
   type RelevanCollector,
   readStoredSessionId,
-} from "@relevan/client";
+} from "@relevan-dev/client";
 import { useId, useMemo, useRef, useState } from "react";
 
 import {

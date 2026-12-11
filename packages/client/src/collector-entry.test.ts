@@ -48,7 +48,7 @@ function externalImports(entry: string): Set<string> {
 }
 
 describe("the collector entry", () => {
-  it("is the subpath export @relevan/client/collector", () => {
+  it("is the subpath export @relevan-dev/client/collector", () => {
     expect(packageJson.exports["./collector"]).toEqual({
       types: "./dist/collector.d.ts",
       default: "./dist/collector.js",

@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicIndexLocation } from "@relevan/client";
+import type { PublicIndexLocation } from "@relevan-dev/client";
 
 import { useState } from "react";
 

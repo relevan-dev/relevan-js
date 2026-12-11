@@ -1,5 +1,5 @@
 import { DocSearch } from "@docsearch/react";
-import { relevanDocSearchProps } from "@relevan/react";
+import { relevanDocSearchProps } from "@relevan-dev/react";
 import { useMemo } from "react";
 
 import { client, location, missingConfig } from "./config.js";
@@ -10,7 +10,7 @@ export function App() {
   const docSearchProps = useMemo(() => relevanDocSearchProps({ client }), []);
   return (
     <main>
-      <h1>@relevan/react example</h1>
+      <h1>@relevan-dev/react example</h1>
       <p className="muted">
         {`API ${location.apiBaseUrl}, index ${location.orgSlug}/${location.indexName}`}
       </p>

@@ -1,4 +1,4 @@
-import { AskYourAgent, useRelevanSearch } from "@relevan/react";
+import { AskYourAgent, useRelevanSearch } from "@relevan-dev/react";
 
 import { client, location } from "./config.js";
 

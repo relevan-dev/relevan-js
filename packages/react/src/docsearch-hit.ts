@@ -1,4 +1,4 @@
-import type { SearchHit } from "@relevan/client";
+import type { SearchHit } from "@relevan-dev/client";
 
 /** The document fields that the default mapping reads. */
 export interface DocSearchFieldNames {

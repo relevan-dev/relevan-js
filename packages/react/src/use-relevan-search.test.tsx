@@ -1,4 +1,4 @@
-import type { RelevanClient } from "@relevan/client";
+import type { RelevanClient } from "@relevan-dev/client";
 
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";

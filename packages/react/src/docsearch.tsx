@@ -1,4 +1,4 @@
-import type { RelevanClient, SearchHit, SearchRequest } from "@relevan/client";
+import type { RelevanClient, SearchHit, SearchRequest } from "@relevan-dev/client";
 import type { ReactElement, ReactNode } from "react";
 
 import {
