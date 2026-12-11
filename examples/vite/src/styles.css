@@ -1,0 +1,40 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1a1a1a;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+section {
+  margin-top: 2rem;
+}
+
+input[type="search"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.muted {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+/* The example results take the host font and color, like the package components. */
+.example-results {
+  padding-inline-start: 1.25em;
+  font: var(--relevan-font, inherit);
+  color: var(--relevan-color, inherit);
+}
+
+.example-results__link {
+  color: inherit;
+}

@@ -1,0 +1,139 @@
+# @relevan/client
+
+A small, browser-safe client for the public search routes of a Relevan index. It searches, records clicks, and collects behavior events with a publishable key, from a public web page with no server in between. It has no dependencies and runs in any framework.
+
+For React components, a search hook, and the DocSearch adapter, use [`@relevan/react`](https://github.com/relevan-dev/relevan-js/tree/main/packages/react), which is built on this package.
+
+## Install
+
+```sh
+npm install @relevan/client
+```
+
+The client calls only these routes of one index, under `{apiBaseUrl}/v1/public/{orgSlug}/indexes/{indexName}`:
+
+| Route            | Used by             |
+| ---------------- | ------------------- |
+| `POST /search`   | `client.search`     |
+| `POST /feedback` | `client.trackClick` |
+| `POST /events`   | the collector       |
+
+## The client
+
+Create one client for each index, outside the render:
+
+```ts
+import { createRelevanClient } from "@relevan/client";
+
+const client = createRelevanClient({
+  apiBaseUrl: "https://api.relevan.dev",
+  orgSlug: "acme",
+  indexName: "docs",
+  publishableKey: "relevan_pub_...",
+});
+```
+
+- `client.search(request)` posts to `POST /v1/public/{orgSlug}/indexes/{indexName}/search`. The request is the Relevan search request: `query`, `size`, `from`, `filters`, and `mode`. An error response rejects with a `RelevanError` that has `status` (403 for a blocked origin, 402 for a used-up quota, 429 for a rate limit) and `retryAfterSeconds`.
+- `client.trackClick({ queryId, objectId, position })` posts a click to `POST .../feedback`. `position` is the 0-based index of the result in the response. It never rejects.
+
+Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan/react` does with `react/<version>`.
+
+## The collector
+
+The collector sends clicks, product views, add-to-cart events, and purchases to Relevan, tied to the search that led to them. It needs no React. A page starts it in one of three ways.
+
+### The script tag
+
+The package ships `dist/relevan-collector.js`, one file of about 9 KB (3.6 KB gzipped). Load it from jsDelivr, or copy it to your own host for a strict content security policy:
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/npm/@relevan/client@0.1/dist/relevan-collector.js"
+  data-relevan-key="relevan_pub_..."
+  data-relevan-org="acme"
+  data-relevan-index="shop"
+  defer
+></script>
+```
+
+The script reads `data-relevan-key`, `data-relevan-org`, and `data-relevan-index` from its own tag, and `data-relevan-api` when the API is not `https://api.relevan.dev`. It starts one collector and puts it on `window.relevan`:
+
+```js
+window.relevan.click({ objectId: "sku-1", queryId, position: 3 });
+window.relevan.view({ objectId: "sku-1" });
+```
+
+In an A/B test against another search engine, `data-relevan-experiment-name` and `data-relevan-experiment-arm` tag every event of the page with the experiment, such as `algolia-ab` and `relevan`. The collector sends the tag only when the tag has both. The module and the client take the same tag as the `experiment` option: `createRelevanCollector({ ...location, experiment: { name, arm } })`.
+
+A tag that lacks one of the three attributes logs an error and starts nothing. The script must load from a `<script src>` tag, not from a module or a script loader, because it reads `document.currentScript`.
+
+### The client option
+
+With `collect: true`, the client starts a collector for the same index and key. Its searches send the session id and record their results for attribution:
+
+```ts
+import { createRelevanClient } from "@relevan/client";
+
+const client = createRelevanClient({
+  apiBaseUrl: "https://api.relevan.dev",
+  orgSlug: "acme",
+  indexName: "shop",
+  publishableKey: "relevan_pub_...",
+  collect: true,
+});
+
+client.collector?.view({ objectId: "sku-1" });
+```
+
+With `@relevan/react`, pass the client to `useRelevanSearch` or `relevanDocSearchProps` as usual. Create the client once per page, outside the render, so the page has one collector.
+
+### The module
+
+A page can also start the collector itself, from the main entry or from `@relevan/client/collector`, which loads only the collector:
+
+```ts
+import { createRelevanClient } from "@relevan/client";
+import { createRelevanCollector } from "@relevan/client/collector";
+
+const location = {
+  apiBaseUrl: "https://api.relevan.dev",
+  orgSlug: "acme",
+  indexName: "shop",
+  publishableKey: "relevan_pub_...",
+};
+const collector = createRelevanCollector(location);
+const client = createRelevanClient({ ...location, collector });
+
+collector.click({ objectId: "sku-1", queryId, position: 3 });
+collector.view({ objectId: "sku-1" });
+collector.addToCart({ objectId: "sku-1", quantity: 1, value: 59.9, currency: "EUR" });
+collector.purchase({
+  orderId: "order-10042",
+  currency: "EUR",
+  items: [{ objectId: "sku-1", quantity: 1, value: 59.9 }],
+});
+```
+
+- `click(event)` and `view(event)` take `objectId`, and optionally `queryId` and the 0-based `position`. Without a `queryId`, the collector takes the search that showed the object in this session, less than 30 minutes ago. Searches through a client with the collector record their results for this.
+- `addToCart(event)` takes the same fields, and optionally `quantity`, `value` (the price of the line), and `currency` (an ISO 4217 code, required with `value`).
+- `purchase({ orderId, currency, items })` sends one event per line, each with the `orderId`. A line takes the fields of `addToCart`, and its `currency` defaults to the order's. A line with a `value` but no currency is sent without the `value`. A purchase that the server of the customer also reports with the same `orderId` counts once.
+- The session id starts at the first page load. Every tab of the site shares it, and it ends after 30 minutes with no event. A client with the collector sends it as `sessionId`.
+- Events go to `POST /v1/public/{orgSlug}/indexes/{indexName}/events` in UBI fields. The collector sends them at 20 events and after 5 seconds with a keepalive `fetch`, and keeps each batch until the server accepts it. A `429`, a `5xx`, or a network error leaves the batch for a retry with backoff, by this page or a later one. When the page hides, it sends with `sendBeacon`, and with `fetch` when `sendBeacon` refuses. Events older than 24 hours are dropped.
+- `setConsent(true)`, from the consent banner of the site, creates a `client_id` that follows the browser across sessions for 13 months. Without it, the collector keeps no `client_id`, and a shopper is tracked only within a session. `setConsent(false)` stops all sends, drops the waiting events, and removes the `client_id`, the session id, and the stored searches, on every later page too, until `setConsent(true)`. Global Privacy Control (`navigator.globalPrivacyControl`) does the same, whatever `setConsent` says.
+- `getIds()` returns `{ client_id, session_id }` in the names of the events route. Save them on the cart or order, and send them with the purchase from your server, so the purchase joins the session. `client_id` is there only with consent. Both are absent after `setConsent(false)` or with Global Privacy Control.
+- `flush()` sends the waiting events now. `stop()` removes the page listeners.
+
+## Publishable keys and allowed origins
+
+A publishable key (`relevan_pub_...`) can search one index and post feedback to it. Nothing else. It is not a secret, so it can be in the page. The console creates it on the index page, with a list of allowed origins: exact `scheme://host[:port]` values, `https` only, except `http://localhost` and `http://127.0.0.1` for local development. A request from another origin gets 403. The per-IP, per-key, and per-org limits answer 429 with `Retry-After`.
+
+## Privacy
+
+- Without a collector, the client keeps the Relevan session id in `sessionStorage` under `relevan:session`. It ends with the browser tab.
+- The collector keeps the session id, the waiting events, and the search of each shown object in `localStorage`, under keys that start with `relevan:collector:`. With consent, it keeps the `client_id` and its creation time there too. After `setConsent(false)`, it keeps only the fact that the shopper declined. It captures no URL.
+- It sets no cookie, sends no credentials, and sends no `customerId`.
+- Relevan records public clicks with the `public` feedback source, apart from the feedback of the customer.
+
+## Development
+
+See the [repository README](https://github.com/relevan-dev/relevan-js#development).

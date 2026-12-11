@@ -1,0 +1,60 @@
+name: Release
+
+# npm trusted publishing: each package on npmjs.com trusts this workflow file,
+# release.yml, in the GitHub environment "npm". No npm token is stored.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: write # the version commit, the tags, and the GitHub releases
+      pull-requests: write # the "chore: release packages" pull request
+      id-token: write # the OIDC token of npm trusted publishing, and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No registry-url: it writes an .npmrc with a token placeholder, and the
+      # publish must authenticate with OIDC only.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Use npm 11.5.1 or later, which trusted publishing needs
+        run: npm install --global npm@^11.5.1 && npm --version
+      - run: pnpm install --frozen-lockfile
+      # Trusted publishing cannot create a package. Until each package has its
+      # first version on npm, this run versions the packages and publishes nothing.
+      - name: Check that each package exists on npm
+        id: npm
+        run: |
+          missing=""
+          for manifest in packages/*/package.json; do
+            name=$(node -p "require('./$manifest').name")
+            if ! npm view "$name" name > /dev/null 2>&1; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -z "$missing" ]; then
+            echo "publish=pnpm release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not on npm yet:$missing. Publish their first version by hand and add the trusted publisher. See the Releasing section of README.md."
+          fi
+      # With changesets on main, this opens or updates the release pull request.
+      # Without them, it publishes each package version that npm does not have yet.
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          version-script: pnpm version-packages
+          publish-script: ${{ steps.npm.outputs.publish }}
+          commit-message: "chore: release packages"
+          pr-title: "chore: release packages"

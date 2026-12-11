@@ -1,0 +1,73 @@
+{
+  "name": "@relevan/react",
+  "version": "0.1.0",
+  "description": "React hooks, a DocSearch adapter, and agent deep links for Relevan public search",
+  "keywords": [
+    "docsearch",
+    "mcp",
+    "react",
+    "relevan",
+    "search"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/react"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ask-your-agent": {
+      "types": "./dist/ask-your-agent.d.ts",
+      "default": "./dist/ask-your-agent.js"
+    },
+    "./collector": {
+      "types": "./dist/collector.d.ts",
+      "default": "./dist/collector.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan/client": "workspace:^"
+  },
+  "devDependencies": {
+    "@docsearch/css": "catalog:",
+    "@docsearch/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vitest-browser-react": "catalog:"
+  },
+  "peerDependencies": {
+    "@docsearch/react": "^4.0.0 || ^5.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@docsearch/react": {
+      "optional": true
+    }
+  }
+}
