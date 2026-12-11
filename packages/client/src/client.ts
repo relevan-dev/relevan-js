@@ -9,7 +9,7 @@ import { VERSION } from "./version.js";
 export const SESSION_STORAGE_KEY = "relevan:session";
 
 /** The default value of the `X-Relevan-Integration` header. */
-export const INTEGRATION_HEADER_VALUE = `@relevan/react/${VERSION}`;
+export const INTEGRATION_HEADER_VALUE = `js/${VERSION}`;
 
 /** The options of `createRelevanClient`. */
 export interface RelevanClientOptions extends PublicIndexLocation {

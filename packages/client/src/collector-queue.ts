@@ -158,7 +158,7 @@ async function accepted(options: EventQueueOptions, batch: QueuedEvent[]): Promi
       headers: {
         "content-type": "application/json",
         "x-api-key": options.publishableKey,
-        "x-relevan-integration": `@relevan/react/${VERSION}`,
+        "x-relevan-integration": `js/${VERSION}`,
       },
       body: JSON.stringify({ events: batch.map((entry) => entry.event) }),
       credentials: "omit",

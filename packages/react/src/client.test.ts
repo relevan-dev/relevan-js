@@ -19,7 +19,7 @@ describe(createRelevanClient, () => {
 
     await client.search({ query: "rate limits" });
 
-    expect(INTEGRATION_HEADER_VALUE).toBe(`@relevan/react/${VERSION}`);
+    expect(INTEGRATION_HEADER_VALUE).toBe(`react/${VERSION}`);
     expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
       "x-relevan-integration": INTEGRATION_HEADER_VALUE,
     });

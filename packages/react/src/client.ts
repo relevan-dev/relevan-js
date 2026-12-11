@@ -7,7 +7,7 @@ import {
 import { VERSION } from "./version.js";
 
 /** The value of the `X-Relevan-Integration` header of a client from this package. */
-export const INTEGRATION_HEADER_VALUE = `@relevan/react/${VERSION}`;
+export const INTEGRATION_HEADER_VALUE = `react/${VERSION}`;
 
 /**
  * Creates the client of `@relevan/client` for the public search routes of one

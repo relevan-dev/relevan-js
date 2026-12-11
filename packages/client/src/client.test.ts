@@ -59,7 +59,7 @@ describe(createRelevanClient, () => {
         headers: {
           "content-type": "application/json",
           "x-api-key": "relevan_pub_test",
-          "x-relevan-integration": `@relevan/react/${VERSION}`,
+          "x-relevan-integration": `js/${VERSION}`,
         },
       }),
     );
