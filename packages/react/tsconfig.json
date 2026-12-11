@@ -1,16 +1,8 @@
 {
-  "extends": "@relevan/tsconfig/tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": [],
     "allowImportingTsExtensions": true
   },
-  "include": [
-    "src/**/*",
-    "example/**/*",
-    "vitest.config.ts",
-    "vitest.global-setup.ts",
-    "vite.collector.config.ts"
-  ]
+  "include": ["src/**/*", "*.config.ts"]
 }

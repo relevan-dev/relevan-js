@@ -12,25 +12,33 @@ export {
 } from "./ask-your-agent.js";
 export { AskYourAgent, type AskYourAgentProps } from "./ask-your-agent-button.js";
 export {
-  INTEGRATION_HEADER_VALUE,
   RelevanError,
   SESSION_STORAGE_KEY,
-  createRelevanClient,
-  type RelevanClient,
-  type RelevanClientOptions,
-  type SearchOptions,
-} from "./client.js";
-export {
   type CartEvent,
+  type ClickEvent,
   createRelevanCollector,
   type ImpressionEvent,
   type ObjectEvent,
+  publicIndexUrl,
+  type PublicIndexLocation,
   type PurchaseEvent,
   type PurchaseLine,
+  type RangeFilter,
+  type RelevanClient,
+  type RelevanClientOptions,
   type RelevanCollector,
   type RelevanCollectorOptions,
+  type SearchContext,
+  type SearchFilter,
+  type SearchHit,
+  type SearchOptions,
+  type SearchRequest,
+  type SearchResponse,
+  type TermFilter,
+  type TermsFilter,
   type UbiEvent,
-} from "./collector.js";
+} from "@relevan/client";
+export { INTEGRATION_HEADER_VALUE, createRelevanClient } from "./client.js";
 export {
   escapeHtml,
   mapHitToDocSearch,
@@ -54,18 +62,6 @@ export {
   themeStyle,
   type RelevanTheme,
 } from "./theme.js";
-export type {
-  ClickEvent,
-  RangeFilter,
-  SearchContext,
-  SearchFilter,
-  SearchHit,
-  SearchRequest,
-  SearchResponse,
-  TermFilter,
-  TermsFilter,
-} from "./types.js";
-export { publicIndexUrl, type PublicIndexLocation } from "./urls.js";
 export { DEFAULT_DEBOUNCE_MS } from "./search-defaults.js";
 export {
   useRelevanSearch,

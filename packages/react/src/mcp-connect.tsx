@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import type { PublicIndexLocation } from "@relevan/client";
 
-import type { PublicIndexLocation } from "./urls.js";
+import { useState } from "react";
 
 import { buildAgentUrls, mcpServerName } from "./ask-your-agent.js";
 import { CopyField } from "./copy-field.js";

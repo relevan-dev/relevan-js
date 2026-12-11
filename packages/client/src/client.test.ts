@@ -66,6 +66,25 @@ describe(createRelevanClient, () => {
     expect(requestBody(fetchMock, 0)).toEqual({ query: "rate limits", size: 5 });
   });
 
+  it("sends the integration that a library on top of the client gives", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse(searchResponse([], { queryId: "q-1" })),
+    );
+    const client = createRelevanClient({
+      ...location,
+      fetch: fetchMock,
+      integration: "react/1.2.3",
+    });
+
+    await client.search({ query: "rate limits" });
+    await client.trackClick({ queryId: "q-1", objectId: "doc-1", position: 0 });
+
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init?.headers).toMatchObject({ "x-relevan-integration": "react/1.2.3" });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps the session id of the first response in sessionStorage and sends it on later requests", async () => {
     const fetchMock = vi.fn<typeof fetch>(async () =>
       jsonResponse(searchResponse([], { queryId: "q-1", sessionId: "session-9" })),

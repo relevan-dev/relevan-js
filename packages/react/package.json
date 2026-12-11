@@ -2,20 +2,30 @@
   "name": "@relevan/react",
   "version": "0.1.0",
   "description": "React hooks, a DocSearch adapter, and agent deep links for Relevan public search",
-  "license": "MIT",
+  "keywords": [
+    "docsearch",
+    "mcp",
+    "react",
+    "relevan",
+    "search"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/relevan-dev/monorepo.git",
+    "url": "git+https://github.com/relevan-dev/relevan-js.git",
     "directory": "packages/react"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "type": "module",
   "sideEffects": false,
-  "unpkg": "./dist/relevan-collector.js",
-  "jsdelivr": "./dist/relevan-collector.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -31,32 +41,24 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
-    "appsignal-live": "node example/appsignal-live/run.ts",
-    "appsignal-live:mock-api": "node example/appsignal-live/mock-api.ts",
-    "build": "tsc -p tsconfig.build.json && vite build -c vite.collector.config.ts",
-    "example": "vite example",
-    "example:next": "tsc -p tsconfig.build.json && next build example/next",
-    "format": "oxfmt --check",
-    "format:fix": "oxfmt",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix-suggestions",
-    "test": "vitest run",
-    "test:browser": "playwright install --only-shell chromium"
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan/client": "workspace:^"
   },
   "devDependencies": {
     "@docsearch/css": "catalog:",
     "@docsearch/react": "catalog:",
-    "@playwright/test": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitest/browser-playwright": "catalog:",
-    "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "typescript": "catalog:",
-    "vite": "catalog:",
-    "vitest": "catalog:",
     "vitest-browser-react": "catalog:"
   },
   "peerDependencies": {

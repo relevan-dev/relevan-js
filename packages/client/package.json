@@ -1,0 +1,49 @@
+{
+  "name": "@relevan/client",
+  "version": "0.1.0",
+  "description": "A browser-safe client for the public search routes of a Relevan index",
+  "keywords": [
+    "analytics",
+    "client",
+    "relevan",
+    "search"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/client#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/relevan-dev/relevan-js.git",
+    "directory": "packages/client"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "unpkg": "./dist/relevan-collector.js",
+  "jsdelivr": "./dist/relevan-collector.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./collector": {
+      "types": "./dist/collector.d.ts",
+      "default": "./dist/collector.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && vite build -c vite.collector.config.ts",
+    "test": "vitest run"
+  }
+}

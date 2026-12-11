@@ -48,18 +48,20 @@ function externalImports(entry: string): Set<string> {
 }
 
 describe("the collector entry", () => {
-  it("is the subpath export @relevan/react/collector", () => {
+  it("is the subpath export @relevan/client/collector", () => {
     expect(packageJson.exports["./collector"]).toEqual({
       types: "./dist/collector.d.ts",
       default: "./dist/collector.js",
     });
   });
 
-  it("loads no module outside the package, so a page without React can use it", () => {
+  it("loads no module outside the package", () => {
     expect(externalImports("collector.ts")).toEqual(new Set());
   });
+});
 
-  it("finds React in the main entry, so the check can fail", () => {
-    expect(externalImports("index.ts")).toContain("react");
+describe("the main entry", () => {
+  it("loads no module outside the package, so it runs in any browser or framework", () => {
+    expect(externalImports("index.ts")).toEqual(new Set());
   });
 });

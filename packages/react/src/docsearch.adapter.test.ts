@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import type { RelevanClient, SearchRequest } from "@relevan/client";
 
-import type { RelevanClient } from "./client.js";
-import type { SearchRequest } from "./types.js";
+import { describe, expect, it, vi } from "vitest";
 
 import { mapHitToDocSearch } from "./docsearch-hit.js";
 import { relevanDocSearchProps } from "./docsearch.js";

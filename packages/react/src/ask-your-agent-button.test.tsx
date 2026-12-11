@@ -1,10 +1,10 @@
+import { createRelevanCollector } from "@relevan/client";
 import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 
 import { AskYourAgent } from "./ask-your-agent-button.js";
 import { buildAgentLink, buildAgentPrompt } from "./ask-your-agent.js";
-import { createRelevanCollector } from "./collector.js";
 
 const location = {
   apiBaseUrl: "https://api.example.test",

@@ -1,7 +1,7 @@
 import { DocSearch } from "@docsearch/react";
+import { relevanDocSearchProps } from "@relevan/react";
 import { useMemo } from "react";
 
-import { relevanDocSearchProps } from "../../src/docsearch.js";
 import { client, location, missingConfig } from "./config.js";
 import { HookResults } from "./hook-results.js";
 

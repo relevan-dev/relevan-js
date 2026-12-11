@@ -8,7 +8,7 @@ import { VERSION } from "./version.js";
 /** The `sessionStorage` key of the session id. */
 export const SESSION_STORAGE_KEY = "relevan:session";
 
-/** The value of the `X-Relevan-Integration` header. */
+/** The default value of the `X-Relevan-Integration` header. */
 export const INTEGRATION_HEADER_VALUE = `@relevan/react/${VERSION}`;
 
 /** The options of `createRelevanClient`. */
@@ -27,6 +27,11 @@ export interface RelevanClientOptions extends PublicIndexLocation {
    * client as `collector` does. It is on `client.collector`. A given `collector` wins.
    */
   collect?: boolean;
+  /**
+   * The `X-Relevan-Integration` header of searches and clicks, `<name>/<version>`.
+   * Defaults to `INTEGRATION_HEADER_VALUE`. A library on top of the client sets its own.
+   */
+  integration?: string;
 }
 
 /** The options of one search. */
@@ -145,7 +150,7 @@ export function createRelevanClient(options: RelevanClientOptions): RelevanClien
   const headers = {
     "content-type": "application/json",
     "x-api-key": publishableKey,
-    "x-relevan-integration": INTEGRATION_HEADER_VALUE,
+    "x-relevan-integration": options.integration ?? INTEGRATION_HEADER_VALUE,
   };
 
   /** The session id of the collector, or without one or without consent, the one of the API. */

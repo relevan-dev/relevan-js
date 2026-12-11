@@ -1,7 +1,5 @@
+import type { RelevanClient, SearchHit, SearchRequest } from "@relevan/client";
 import type { ReactElement, ReactNode } from "react";
-
-import type { RelevanClient } from "./client.js";
-import type { SearchHit, SearchRequest } from "./types.js";
 
 import {
   type DocSearchMappingOptions,

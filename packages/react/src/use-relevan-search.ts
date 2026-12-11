@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { RelevanClient, SearchFilter, SearchHit, SearchRequest } from "@relevan/client";
 
-import type { RelevanClient } from "./client.js";
-import type { SearchFilter, SearchHit, SearchRequest } from "./types.js";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DEFAULT_DEBOUNCE_MS } from "./search-defaults.js";
 

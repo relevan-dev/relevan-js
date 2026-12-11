@@ -1,8 +1,10 @@
+import type { RelevanClient } from "@relevan/client";
+
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderHook } from "vitest-browser-react";
 
-import { type RelevanClient, createRelevanClient } from "./client.js";
+import { createRelevanClient } from "./client.js";
 import {
   jsonResponse,
   requestJson,

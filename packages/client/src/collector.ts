@@ -1,5 +1,5 @@
-// The browser collector of behavior events. This module and its imports use no
-// React, so a page without React loads it from `@relevan/react/collector`.
+// The browser collector of behavior events. A page that sends only events loads
+// it from `@relevan/client/collector`, without the search client.
 
 import type { SearchResponse } from "./types.js";
 

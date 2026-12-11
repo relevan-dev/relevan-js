@@ -1,0 +1,38 @@
+{
+  "name": "relevan-js",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter './packages/*' build",
+    "build:examples": "pnpm --filter './examples/*' build",
+    "changeset": "changeset",
+    "format": "oxfmt --check",
+    "format:fix": "oxfmt",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix-suggestions",
+    "pack:check": "pnpm --filter './packages/*' exec npm pack --dry-run",
+    "release": "pnpm build && changeset publish",
+    "test": "pnpm --filter './packages/*' test",
+    "test:browser": "playwright install --only-shell chromium",
+    "version-packages": "changeset version && oxfmt"
+  },
+  "devDependencies": {
+    "@changesets/cli": "catalog:",
+    "@tsconfig/node24": "catalog:",
+    "@tsconfig/strictest": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "playwright": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.20.0"
+}

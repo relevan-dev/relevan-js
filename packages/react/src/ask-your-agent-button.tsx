@@ -1,9 +1,11 @@
 "use client";
 
+import {
+  type PublicIndexLocation,
+  type RelevanCollector,
+  readStoredSessionId,
+} from "@relevan/client";
 import { useId, useMemo, useRef, useState } from "react";
-
-import type { RelevanCollector } from "./collector.js";
-import type { PublicIndexLocation } from "./urls.js";
 
 import {
   AGENT_PROVIDERS,
@@ -11,7 +13,6 @@ import {
   buildAgentLink,
   buildAgentPrompt,
 } from "./ask-your-agent.js";
-import { readStoredSessionId } from "./client.js";
 import { McpConnectItem } from "./mcp-connect.js";
 import { PoweredByRelevan } from "./powered-by.js";
 import { ASK_AGENT_CSS, RELEVAN_CLASS_NAMES, type RelevanTheme, themeStyle } from "./theme.js";

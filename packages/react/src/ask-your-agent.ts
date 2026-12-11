@@ -1,4 +1,4 @@
-import { type PublicIndexLocation, publicIndexUrl } from "./urls.js";
+import { type PublicIndexLocation, publicIndexUrl } from "@relevan/client";
 
 /** An AI assistant that can open a prompt from a link. */
 export type AgentProvider = "claude" | "chatgpt" | "perplexity";

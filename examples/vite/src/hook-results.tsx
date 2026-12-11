@@ -1,5 +1,5 @@
-import { AskYourAgent } from "../../src/ask-your-agent-button.js";
-import { useRelevanSearch } from "../../src/use-relevan-search.js";
+import { AskYourAgent, useRelevanSearch } from "@relevan/react";
+
 import { client, location } from "./config.js";
 
 function textField(document: Record<string, unknown>, field: string): string | undefined {
