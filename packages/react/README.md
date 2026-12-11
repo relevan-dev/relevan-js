@@ -2,7 +2,7 @@
 
 Search a Relevan index from a public web page with no server in between. The package has a DocSearch adapter, a React hook, and an "Ask your AI" button. The `@relevan/react/ask-your-agent` entry builds the agent deep links with no React.
 
-The browser calls the public search routes of one index with a publishable key. See [the public search design](../../docs/public-search-design.md) for the routes, the key, and the limits.
+The browser calls the public search routes of one index with a publishable key, through [`@relevan/client`](https://github.com/relevan-dev/relevan-js/tree/main/packages/client).
 
 ## Install
 
@@ -12,7 +12,7 @@ npm install @relevan/react
 npm install @docsearch/react @docsearch/css
 ```
 
-`react` and `react-dom` 18 or 19 are peer dependencies. `@docsearch/react` 4 or 5 is an optional peer dependency.
+`react` and `react-dom` 18 or 19 are peer dependencies. `@docsearch/react` 4 or 5 is an optional peer dependency. `@relevan/client` comes with the package.
 
 ## The client
 
@@ -29,95 +29,7 @@ const client = createRelevanClient({
 });
 ```
 
-- `client.search(request)` posts to `POST /v1/public/{orgSlug}/indexes/{indexName}/search`. The request is the Relevan search request: `query`, `size`, `from`, `filters`, and `mode`. An error response rejects with a `RelevanError` that has `status` (403 for a blocked origin, 402 for a used-up quota, 429 for a rate limit) and `retryAfterSeconds`.
-- `client.trackClick({ queryId, objectId, position })` posts a click to `POST .../feedback`. `position` is the 0-based index of the result in the response. It never rejects.
-
-Each request sends the `x-api-key` and `X-Relevan-Integration: @relevan/react/<version>` headers.
-
-## The collector
-
-The collector sends clicks, product views, add-to-cart events, and purchases to Relevan, tied to the search that led to them. It needs no React. A page starts it in one of three ways.
-
-### The script tag
-
-The package ships `dist/relevan-collector.js`, one file of about 6 KB (2.5 KB gzipped). Load it from jsDelivr, or copy it to your own host for a strict content security policy:
-
-```html
-<script
-  src="https://cdn.jsdelivr.net/npm/@relevan/react@0.1/dist/relevan-collector.js"
-  data-relevan-key="relevan_pub_..."
-  data-relevan-org="acme"
-  data-relevan-index="shop"
-  defer
-></script>
-```
-
-The script reads `data-relevan-key`, `data-relevan-org`, and `data-relevan-index` from its own tag, and `data-relevan-api` when the API is not `https://api.relevan.dev`. It starts one collector and puts it on `window.relevan`:
-
-```js
-window.relevan.click({ objectId: "sku-1", queryId, position: 3 });
-window.relevan.view({ objectId: "sku-1" });
-```
-
-In an A/B test against another search engine, `data-relevan-experiment-name` and `data-relevan-experiment-arm` tag every event of the page with the experiment, such as `algolia-ab` and `relevan`. The collector sends the tag only when the tag has both. The module and the client take the same tag as the `experiment` option: `createRelevanCollector({ ...location, experiment: { name, arm } })`.
-
-A tag that lacks one of the three attributes logs an error and starts nothing. The script must load from a `<script src>` tag, not from a module or a script loader, because it reads `document.currentScript`.
-
-### The client option
-
-With `collect: true`, the client starts a collector for the same index and key. Its searches send the session id and record their results for attribution:
-
-```ts
-import { createRelevanClient } from "@relevan/react";
-
-const client = createRelevanClient({
-  apiBaseUrl: "https://api.relevan.dev",
-  orgSlug: "acme",
-  indexName: "shop",
-  publishableKey: "relevan_pub_...",
-  collect: true,
-});
-
-client.collector?.view({ objectId: "sku-1" });
-```
-
-Pass the client to `useRelevanSearch` or `relevanDocSearchProps` as usual. Create the client once per page, outside the render, so the page has one collector.
-
-### The module
-
-A page without React imports the collector from `@relevan/react/collector`:
-
-```ts
-import { createRelevanClient } from "@relevan/react";
-import { createRelevanCollector } from "@relevan/react/collector";
-
-const location = {
-  apiBaseUrl: "https://api.relevan.dev",
-  orgSlug: "acme",
-  indexName: "shop",
-  publishableKey: "relevan_pub_...",
-};
-const collector = createRelevanCollector(location);
-const client = createRelevanClient({ ...location, collector });
-
-collector.click({ objectId: "sku-1", queryId, position: 3 });
-collector.view({ objectId: "sku-1" });
-collector.addToCart({ objectId: "sku-1", quantity: 1, value: 59.9, currency: "EUR" });
-collector.purchase({
-  orderId: "order-10042",
-  currency: "EUR",
-  items: [{ objectId: "sku-1", quantity: 1, value: 59.9 }],
-});
-```
-
-- `click(event)` and `view(event)` take `objectId`, and optionally `queryId` and the 0-based `position`. Without a `queryId`, the collector takes the search that showed the object in this session, less than 30 minutes ago. Searches through a client with the collector record their results for this.
-- `addToCart(event)` takes the same fields, and optionally `quantity`, `value` (the price of the line), and `currency` (an ISO 4217 code, required with `value`).
-- `purchase({ orderId, currency, items })` sends one event per line, each with the `orderId`. A line takes the fields of `addToCart`, and its `currency` defaults to the order's. A line with a `value` but no currency is sent without the `value`. A purchase that the server of the customer also reports with the same `orderId` counts once.
-- The session id starts at the first page load. Every tab of the site shares it, and it ends after 30 minutes with no event. A client with the collector sends it as `sessionId`.
-- Events go to `POST /v1/public/{orgSlug}/indexes/{indexName}/events` in UBI fields. The collector sends them at 20 events and after 5 seconds with a keepalive `fetch`, and keeps each batch until the server accepts it. A `429`, a `5xx`, or a network error leaves the batch for a retry with backoff, by this page or a later one. When the page hides, it sends with `sendBeacon`, and with `fetch` when `sendBeacon` refuses. Events older than 24 hours are dropped.
-- `setConsent(true)`, from the consent banner of the site, creates a `client_id` that follows the browser across sessions for 13 months. Without it, the collector keeps no `client_id`, and a shopper is tracked only within a session. `setConsent(false)` stops all sends, drops the waiting events, and removes the `client_id`, the session id, and the stored searches, on every later page too, until `setConsent(true)`. Global Privacy Control (`navigator.globalPrivacyControl`) does the same, whatever `setConsent` says.
-- `getIds()` returns `{ client_id, session_id }` in the names of the events route. Save them on the cart or order, and send them with the purchase from your server, so the purchase joins the session. `client_id` is there only with consent. Both are absent after `setConsent(false)` or with Global Privacy Control.
-- `flush()` sends the waiting events now. `stop()` removes the page listeners.
+This is the client of [`@relevan/client`](https://github.com/relevan-dev/relevan-js/tree/main/packages/client#the-client), with `X-Relevan-Integration: react/<version>` on its requests. The package also exports the rest of `@relevan/client`: `RelevanError`, `publicIndexUrl`, the collector (also at `@relevan/react/collector`), and the types. See the [`@relevan/client` README](https://github.com/relevan-dev/relevan-js/tree/main/packages/client) for `client.search`, `client.trackClick`, the behavior event collector, and the script tag.
 
 ## DocSearch adapter
 
@@ -294,7 +206,7 @@ The defaults inherit from the host: `font: inherit`, `color: inherit`, a transpa
 
 ## Publishable keys and allowed origins
 
-A publishable key (`relevan_pub_...`) can search one index and post feedback to it. Nothing else. It is not a secret, so it can be in the page. The console creates it on the index page, with a list of allowed origins: exact `scheme://host[:port]` values, `https` only, except `http://localhost` and `http://127.0.0.1` for local development. A request from another origin gets 403. The per-IP, per-key, and per-org limits answer 429 with `Retry-After`. See [the public search design](../../docs/public-search-design.md).
+A publishable key (`relevan_pub_...`) can search one index and post feedback to it. Nothing else. It is not a secret, so it can be in the page. The console creates it on the index page, with a list of allowed origins: exact `scheme://host[:port]` values, `https` only, except `http://localhost` and `http://127.0.0.1` for local development. A request from another origin gets 403. The per-IP, per-key, and per-org limits answer 429 with `Retry-After`.
 
 ## Privacy
 
@@ -303,23 +215,10 @@ A publishable key (`relevan_pub_...`) can search one index and post feedback to 
 - It sets no cookie, sends no credentials, and sends no `customerId`.
 - Relevan records public clicks with the `public` feedback source, apart from the feedback of the customer.
 
-## Example app
+## Next.js
 
-`example/` is a Vite app with the DocSearch modal, a `useRelevanSearch` list, and the `AskYourAgent` button. It is not in the published package.
-
-The components and `useRelevanSearch` are client modules (`"use client"`). A Next.js App Router server component can render them and call the agent-link helpers. `example/next/` is such a page. `pnpm --filter @relevan/react example:next` builds the package and the page.
-
-```sh
-VITE_RELEVAN_API=http://localhost:3001 VITE_RELEVAN_ORG=acme VITE_RELEVAN_INDEX=docs \
-VITE_RELEVAN_KEY=relevan_pub_... pnpm --filter @relevan/react example  # http://localhost:5173
-```
-
-Vite reads the `VITE_RELEVAN_*` variables from the environment of the command. No env file is used. The key must allow the origin `http://localhost:5173`.
+The components and `useRelevanSearch` are client modules (`"use client"`). A Next.js App Router server component can render them and call the agent-link helpers. [`examples/next`](https://github.com/relevan-dev/relevan-js/tree/main/examples/next) is such a page.
 
 ## Development
 
-```sh
-pnpm --filter @relevan/react build  # tsc to dist/, then the script-tag bundle
-pnpm --filter @relevan/react test   # Vitest: Node tests and Chromium browser tests
-pnpm --filter @relevan/react lint
-```
+See the [repository README](https://github.com/relevan-dev/relevan-js#development).
