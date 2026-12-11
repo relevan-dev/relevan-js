@@ -105,7 +105,28 @@ pnpm pack:check       # lists the files of each package tarball
 
 ## Releasing
 
-Versions and changelogs come from [Changesets](https://github.com/changesets/changesets). A pull request that changes a published package adds a changeset with `pnpm changeset`. On `main`, the Release workflow opens a "chore: release packages" pull request that bumps the versions. Merging it publishes the new versions to npm with provenance. The workflow publishes only when the `NPM_TOKEN` repository secret is set.
+Versions and changelogs come from [Changesets](https://github.com/changesets/changesets). A pull request that changes a published package adds a changeset with `pnpm changeset`. On `main`, the Release workflow (`.github/workflows/release.yml`) opens a "chore: release packages" pull request that bumps the versions. Merging it publishes the new versions to npm.
+
+The workflow publishes with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): GitHub Actions OIDC in the GitHub environment `npm`, with provenance, and no npm token. npm lets a package trust a workflow only after the package exists, so the first version of a new package is published by hand:
+
+1. On `main`, as an npm user with publish rights on the `@relevan` scope and two-factor authentication on:
+
+   ```sh
+   pnpm install --frozen-lockfile
+   pnpm build
+   pnpm exec changeset publish   # asks for the one-time password
+   ```
+
+2. Trust the Release workflow for each new package. On npmjs.com, open the package, then Settings, Trusted Publisher, GitHub Actions: organization `relevan-dev`, repository `relevan-js`, workflow filename `release.yml`, environment `npm`, and allow `npm publish`. Or with a current npm (`npm install --global npm@latest`):
+
+   ```sh
+   npm trust github @relevan/client --repo relevan-dev/relevan-js --file release.yml --env npm --allow-publish
+   npm trust github @relevan/react --repo relevan-dev/relevan-js --file release.yml --env npm --allow-publish
+   ```
+
+3. Optional: in the package settings, set Publishing access to "Require two-factor authentication and disallow tokens", so only the trusted workflow and a person with two-factor authentication can publish.
+
+Until every package exists on npm, the Release workflow publishes nothing and says which package is missing.
 
 ## License
 

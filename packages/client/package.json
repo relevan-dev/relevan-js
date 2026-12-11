@@ -15,7 +15,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/relevan-dev/relevan-js.git",
+    "url": "https://github.com/relevan-dev/relevan-js",
     "directory": "packages/client"
   },
   "files": [
@@ -39,8 +39,7 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && vite build -c vite.collector.config.ts",
