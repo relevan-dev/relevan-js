@@ -1,5 +1,5 @@
 // The browser collector of behavior events. A page that sends only events loads
-// it from `@relevan/client/collector`, without the search client.
+// it from `@relevan-dev/client/collector`, without the search client.
 
 import type { SearchResponse } from "./types.js";
 

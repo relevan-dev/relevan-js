@@ -1,13 +1,13 @@
-# @relevan/client
+# @relevan-dev/client
 
 A small, browser-safe client for the public search routes of a Relevan index. It searches, records clicks, and collects behavior events with a publishable key, from a public web page with no server in between. It has no dependencies and runs in any framework.
 
-For React components, a search hook, and the DocSearch adapter, use [`@relevan/react`](https://github.com/relevan-dev/relevan-js/tree/main/packages/react), which is built on this package.
+For React components, a search hook, and the DocSearch adapter, use [`@relevan-dev/react`](https://github.com/relevan-dev/relevan-js/tree/main/packages/react), which is built on this package.
 
 ## Install
 
 ```sh
-npm install @relevan/client
+npm install @relevan-dev/client
 ```
 
 The client calls only these routes of one index, under `{apiBaseUrl}/v1/public/{orgSlug}/indexes/{indexName}`:
@@ -23,7 +23,7 @@ The client calls only these routes of one index, under `{apiBaseUrl}/v1/public/{
 Create one client for each index, outside the render:
 
 ```ts
-import { createRelevanClient } from "@relevan/client";
+import { createRelevanClient } from "@relevan-dev/client";
 
 const client = createRelevanClient({
   apiBaseUrl: "https://api.relevan.dev",
@@ -36,7 +36,7 @@ const client = createRelevanClient({
 - `client.search(request)` posts to `POST /v1/public/{orgSlug}/indexes/{indexName}/search`. The request is the Relevan search request: `query`, `size`, `from`, `filters`, and `mode`. An error response rejects with a `RelevanError` that has `status` (403 for a blocked origin, 402 for a used-up quota, 429 for a rate limit) and `retryAfterSeconds`.
 - `client.trackClick({ queryId, objectId, position })` posts a click to `POST .../feedback`. `position` is the 0-based index of the result in the response. It never rejects.
 
-Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan/react` does with `react/<version>`.
+Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan-dev/react` does with `react/<version>`.
 
 ## The collector
 
@@ -48,7 +48,7 @@ The package ships `dist/relevan-collector.js`, one file of about 9 KB (3.6 KB gz
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@relevan/client@0.1/dist/relevan-collector.js"
+  src="https://cdn.jsdelivr.net/npm/@relevan-dev/client@0.1/dist/relevan-collector.js"
   data-relevan-key="relevan_pub_..."
   data-relevan-org="acme"
   data-relevan-index="shop"
@@ -72,7 +72,7 @@ A tag that lacks one of the three attributes logs an error and starts nothing. T
 With `collect: true`, the client starts a collector for the same index and key. Its searches send the session id and record their results for attribution:
 
 ```ts
-import { createRelevanClient } from "@relevan/client";
+import { createRelevanClient } from "@relevan-dev/client";
 
 const client = createRelevanClient({
   apiBaseUrl: "https://api.relevan.dev",
@@ -85,15 +85,15 @@ const client = createRelevanClient({
 client.collector?.view({ objectId: "sku-1" });
 ```
 
-With `@relevan/react`, pass the client to `useRelevanSearch` or `relevanDocSearchProps` as usual. Create the client once per page, outside the render, so the page has one collector.
+With `@relevan-dev/react`, pass the client to `useRelevanSearch` or `relevanDocSearchProps` as usual. Create the client once per page, outside the render, so the page has one collector.
 
 ### The module
 
-A page can also start the collector itself, from the main entry or from `@relevan/client/collector`, which loads only the collector:
+A page can also start the collector itself, from the main entry or from `@relevan-dev/client/collector`, which loads only the collector:
 
 ```ts
-import { createRelevanClient } from "@relevan/client";
-import { createRelevanCollector } from "@relevan/client/collector";
+import { createRelevanClient } from "@relevan-dev/client";
+import { createRelevanCollector } from "@relevan-dev/client/collector";
 
 const location = {
   apiBaseUrl: "https://api.relevan.dev",

@@ -1,4 +1,4 @@
-import type { RelevanClient, SearchRequest } from "@relevan/client";
+import type { RelevanClient, SearchRequest } from "@relevan-dev/client";
 
 import { describe, expect, it, vi } from "vitest";
 

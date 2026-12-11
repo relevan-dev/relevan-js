@@ -1,5 +1,5 @@
-// The behavior event collector of `@relevan/client`, kept at
-// `@relevan/react/collector` for a page that imports everything from this package.
+// The behavior event collector of `@relevan-dev/client`, kept at
+// `@relevan-dev/react/collector` for a page that imports everything from this package.
 
 export {
   type CartEvent,
@@ -13,4 +13,4 @@ export {
   type RelevanCollectorOptions,
   type RelevanExperiment,
   type UbiEvent,
-} from "@relevan/client/collector";
+} from "@relevan-dev/client/collector";

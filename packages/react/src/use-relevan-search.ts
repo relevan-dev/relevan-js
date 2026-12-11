@@ -1,6 +1,6 @@
 "use client";
 
-import type { RelevanClient, SearchFilter, SearchHit, SearchRequest } from "@relevan/client";
+import type { RelevanClient, SearchFilter, SearchHit, SearchRequest } from "@relevan-dev/client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 

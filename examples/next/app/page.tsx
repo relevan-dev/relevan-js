@@ -4,7 +4,7 @@ import {
   buildAgentPrompt,
   DEFAULT_DEBOUNCE_MS,
   PoweredByRelevan,
-} from "@relevan/react";
+} from "@relevan-dev/react";
 
 // A Next.js App Router server component. It renders the client components of
 // the package and calls the agent-link helpers on the server.

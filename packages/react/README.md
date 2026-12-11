@@ -1,25 +1,25 @@
-# @relevan/react
+# @relevan-dev/react
 
-Search a Relevan index from a public web page with no server in between. The package has a DocSearch adapter, a React hook, and an "Ask your AI" button. The `@relevan/react/ask-your-agent` entry builds the agent deep links with no React.
+Search a Relevan index from a public web page with no server in between. The package has a DocSearch adapter, a React hook, and an "Ask your AI" button. The `@relevan-dev/react/ask-your-agent` entry builds the agent deep links with no React.
 
-The browser calls the public search routes of one index with a publishable key, through [`@relevan/client`](https://github.com/relevan-dev/relevan-js/tree/main/packages/client).
+The browser calls the public search routes of one index with a publishable key, through [`@relevan-dev/client`](https://github.com/relevan-dev/relevan-js/tree/main/packages/client).
 
 ## Install
 
 ```sh
-npm install @relevan/react
+npm install @relevan-dev/react
 # Only for the DocSearch adapter:
 npm install @docsearch/react @docsearch/css
 ```
 
-`react` and `react-dom` 18 or 19 are peer dependencies. `@docsearch/react` 4 or 5 is an optional peer dependency. `@relevan/client` comes with the package.
+`react` and `react-dom` 18 or 19 are peer dependencies. `@docsearch/react` 4 or 5 is an optional peer dependency. `@relevan-dev/client` comes with the package.
 
 ## The client
 
 Create one client for each index, outside the render:
 
 ```ts
-import { createRelevanClient } from "@relevan/react";
+import { createRelevanClient } from "@relevan-dev/react";
 
 const client = createRelevanClient({
   apiBaseUrl: "https://api.relevan.dev",
@@ -29,7 +29,7 @@ const client = createRelevanClient({
 });
 ```
 
-This is the client of [`@relevan/client`](https://github.com/relevan-dev/relevan-js/tree/main/packages/client#the-client), with `X-Relevan-Integration: react/<version>` on its requests. The package also exports the rest of `@relevan/client`: `RelevanError`, `publicIndexUrl`, the collector (also at `@relevan/react/collector`), and the types. See the [`@relevan/client` README](https://github.com/relevan-dev/relevan-js/tree/main/packages/client) for `client.search`, `client.trackClick`, the behavior event collector, and the script tag.
+This is the client of [`@relevan-dev/client`](https://github.com/relevan-dev/relevan-js/tree/main/packages/client#the-client), with `X-Relevan-Integration: react/<version>` on its requests. The package also exports the rest of `@relevan-dev/client`: `RelevanError`, `publicIndexUrl`, the collector (also at `@relevan-dev/react/collector`), and the types. See the [`@relevan-dev/client` README](https://github.com/relevan-dev/relevan-js/tree/main/packages/client) for `client.search`, `client.trackClick`, the behavior event collector, and the script tag.
 
 ## DocSearch adapter
 
@@ -38,7 +38,7 @@ This is the client of [`@relevan/client`](https://github.com/relevan-dev/relevan
 ```tsx
 import "@docsearch/css";
 import { DocSearch } from "@docsearch/react";
-import { relevanDocSearchProps } from "@relevan/react";
+import { relevanDocSearchProps } from "@relevan-dev/react";
 
 const docSearchProps = relevanDocSearchProps({ client });
 
@@ -73,7 +73,7 @@ The snippet is the first highlight of the content field when the API sends one. 
 ## useRelevanSearch
 
 ```tsx
-import { useRelevanSearch } from "@relevan/react";
+import { useRelevanSearch } from "@relevan-dev/react";
 
 export function Results() {
   const search = useRelevanSearch({ client, size: 10 });
@@ -102,7 +102,7 @@ The hook waits `debounceMs` (150 ms by default) after the last change of the que
 `<AskYourAgent>` opens a menu. The first item, "Connect with MCP", shows the MCP server URL of the index with a copy button, the `claude mcp add` command, and the steps for Claude, Cursor, VS Code, and ChatGPT. The reader adds the server with no sign-in and no key. Its `send_feedback` tool asks the agent to get the reader's consent first. Then come Claude, ChatGPT, and Perplexity. Each opens the assistant in a new tab with a prompt that points it at the keyless agent routes of the index. Pass the query that the reader typed as `question`:
 
 ```tsx
-import { AskYourAgent } from "@relevan/react";
+import { AskYourAgent } from "@relevan-dev/react";
 
 <AskYourAgent
   apiBaseUrl="https://api.relevan.dev"
@@ -115,10 +115,10 @@ import { AskYourAgent } from "@relevan/react";
 
 The index needs a publishable key with agent access on, else the agent routes answer 404. `mcp={false}` hides the MCP item. `sessionId` defaults to the session that the Relevan client keeps, so the agent search joins the search session of the reader. With a collector on the page, pass it as `collector`, and the agent search joins its session.
 
-To build the links with no React, use the `@relevan/react/ask-your-agent` entry:
+To build the links with no React, use the `@relevan-dev/react/ask-your-agent` entry:
 
 ```ts
-import { buildAgentLink, buildAgentPrompt } from "@relevan/react/ask-your-agent";
+import { buildAgentLink, buildAgentPrompt } from "@relevan-dev/react/ask-your-agent";
 
 const prompt = buildAgentPrompt({
   apiBaseUrl: "https://api.relevan.dev",

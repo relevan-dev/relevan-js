@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { createRelevanClient } from "@relevan/react";
+import { createRelevanClient } from "@relevan-dev/react";
 
 const env: Record<string, unknown> = import.meta.env;
 

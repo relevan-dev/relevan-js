@@ -37,7 +37,7 @@ export {
   type TermFilter,
   type TermsFilter,
   type UbiEvent,
-} from "@relevan/client";
+} from "@relevan-dev/client";
 export { INTEGRATION_HEADER_VALUE, createRelevanClient } from "./client.js";
 export {
   escapeHtml,

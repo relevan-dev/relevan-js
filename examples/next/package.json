@@ -8,7 +8,7 @@
     "dev": "next dev"
   },
   "dependencies": {
-    "@relevan/react": "workspace:*",
+    "@relevan-dev/react": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
