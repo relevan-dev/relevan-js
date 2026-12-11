@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "outputs": ["dist/**"],
+    },
+    // example/next imports the package by its name, which resolves to dist.
+    "lint": {
+      "dependsOn": ["$TURBO_EXTENDS$", "build"],
+    },
+    "lint:fix": {
+      "dependsOn": ["$TURBO_EXTENDS$", "build"],
+    },
+    // The component tests run in Chromium. A dependency of `test`, so
+    // `--affected` installs the browser only when these tests run.
+    "test": {
+      "dependsOn": ["$TURBO_EXTENDS$", "test:browser"],
+    },
+    "test:browser": {
+      "cache": false,
+    },
+  },
+}
