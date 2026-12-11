@@ -1,5 +1,7 @@
 import type { ClickEvent, SearchRequest, SearchResponse } from "./types.js";
 
+import { collectorInternals } from "./collector-internals.js";
+import { type RelevanCollector, createRelevanCollector } from "./collector.js";
 import { type PublicIndexLocation, publicIndexUrl } from "./urls.js";
 import { VERSION } from "./version.js";
 
@@ -15,6 +17,16 @@ export interface RelevanClientOptions extends PublicIndexLocation {
   publishableKey: string;
   /** The fetch function. Defaults to the global `fetch`. */
   fetch?: typeof fetch;
+  /**
+   * The behavior event collector of the page. Searches then send its session id
+   * as `sessionId` and record their results for attribution.
+   */
+  collector?: RelevanCollector;
+  /**
+   * Starts a collector for the same index, key, and fetch, and joins it to the
+   * client as `collector` does. It is on `client.collector`. A given `collector` wins.
+   */
+  collect?: boolean;
 }
 
 /** The options of one search. */
@@ -27,6 +39,8 @@ export interface SearchOptions {
 export interface RelevanClient {
   /** The index that the client searches. */
   readonly location: PublicIndexLocation;
+  /** The collector that the client joins, if any. */
+  readonly collector?: RelevanCollector;
   /** Searches the index. Rejects with a `RelevanError` when the API answers with an error. */
   search(request: SearchRequest, options?: SearchOptions): Promise<SearchResponse>;
   /** Records a click on a result. It never rejects. */
@@ -108,8 +122,9 @@ async function errorMessage(response: Response): Promise<string> {
 }
 
 /**
- * Creates a client for the public search routes of one index. The client keeps
- * the session id in `sessionStorage` and sets no cookie.
+ * Creates a client for the public search routes of one index. With a
+ * collector, the client sends the session id of the collector. Without one, it
+ * keeps the session id of the API in `sessionStorage`. It sets no cookie.
  */
 export function createRelevanClient(options: RelevanClientOptions): RelevanClient {
   const { publishableKey } = options;
@@ -120,14 +135,27 @@ export function createRelevanClient(options: RelevanClientOptions): RelevanClien
   };
   const baseUrl = publicIndexUrl(location);
   const doFetch = options.fetch ?? (async (input, init) => fetch(input, init));
-  let sessionId = readStoredSessionId();
+  const pageCollector =
+    options.collector ??
+    (options.collect === true
+      ? createRelevanCollector({ ...location, publishableKey, fetch: doFetch })
+      : undefined);
+  const collector = pageCollector === undefined ? undefined : collectorInternals(pageCollector);
+  let storedSessionId = readStoredSessionId();
   const headers = {
     "content-type": "application/json",
     "x-api-key": publishableKey,
     "x-relevan-integration": INTEGRATION_HEADER_VALUE,
   };
 
+  /** The session id of the collector, or without one or without consent, the one of the API. */
+  function currentSessionId(): string | undefined {
+    return collector?.sessionIdForSearch() ?? storedSessionId;
+  }
+
   async function search(request: SearchRequest, searchOptions?: SearchOptions) {
+    const fromCollector = collector?.sessionIdForSearch();
+    const sessionId = fromCollector ?? storedSessionId;
     const body = { ...request, ...(sessionId === undefined ? {} : { sessionId }) };
     const response = await doFetch(`${baseUrl}/search`, {
       method: "POST",
@@ -143,15 +171,20 @@ export function createRelevanClient(options: RelevanClientOptions): RelevanClien
     if (!isSearchResponse(result)) {
       throw new RelevanError(response.status, "Relevan search returned an unknown response");
     }
+    if (fromCollector !== undefined) {
+      collector?.recordSearch(result);
+      return result;
+    }
     const nextSessionId = result.searchContext.sessionId;
-    if (nextSessionId && nextSessionId !== sessionId) {
-      sessionId = nextSessionId;
+    if (nextSessionId && nextSessionId !== storedSessionId) {
+      storedSessionId = nextSessionId;
       writeSessionId(nextSessionId);
     }
     return result;
   }
 
   async function trackClick(event: ClickEvent) {
+    const sessionId = currentSessionId();
     const body = {
       actionName: "click",
       queryId: event.queryId,
@@ -173,5 +206,10 @@ export function createRelevanClient(options: RelevanClientOptions): RelevanClien
     }
   }
 
-  return { location, search, trackClick };
+  return {
+    location,
+    ...(pageCollector === undefined ? {} : { collector: pageCollector }),
+    search,
+    trackClick,
+  };
 }

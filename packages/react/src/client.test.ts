@@ -165,4 +165,15 @@ describe(createRelevanClient, () => {
       client.trackClick({ queryId: "q-1", objectId: "doc-2", position: 0 }),
     ).resolves.toBeUndefined();
   });
+
+  it("starts a collector that does nothing when the page renders on a server", () => {
+    const fetchMock = vi.fn<typeof fetch>();
+
+    const client = createRelevanClient({ ...location, fetch: fetchMock, collect: true });
+    client.collector?.view({ objectId: "doc-1" });
+    client.collector?.flush();
+
+    expect(client.collector).toBeDefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

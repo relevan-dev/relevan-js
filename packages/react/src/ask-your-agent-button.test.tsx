@@ -4,6 +4,7 @@ import { userEvent } from "vitest/browser";
 
 import { AskYourAgent } from "./ask-your-agent-button.js";
 import { buildAgentLink, buildAgentPrompt } from "./ask-your-agent.js";
+import { createRelevanCollector } from "./collector.js";
 
 const location = {
   apiBaseUrl: "https://api.example.test",
@@ -74,6 +75,29 @@ describe(AskYourAgent, () => {
       .element(screen.getByRole("link", { name: "Claude" }))
       .toHaveAttribute("href", buildAgentLink("claude", prompt));
     expect(prompt).toContain("agent/search?query=rate%20limits&session=session-9");
+  });
+
+  it("puts the session of the collector in the search URL, so the agent search joins it", async () => {
+    sessionStorage.setItem("relevan:session", "tab-session");
+    const collector = createRelevanCollector({ ...location, publishableKey: "relevan_pub_test" });
+    const { session_id: sessionId } = collector.getIds();
+    const screen = await render(
+      <AskYourAgent {...location} question="rate limits" collector={collector} />,
+    );
+
+    await screen.getByRole("button", { name: "Ask your AI" }).click();
+
+    expect(sessionId).toBeDefined();
+    await expect
+      .element(screen.getByRole("link", { name: "Claude" }))
+      .toHaveAttribute(
+        "href",
+        buildAgentLink(
+          "claude",
+          buildAgentPrompt({ ...location, question: "rate limits", sessionId: String(sessionId) }),
+        ),
+      );
+    collector.stop();
   });
 
   it("shows only the chosen assistants", async () => {

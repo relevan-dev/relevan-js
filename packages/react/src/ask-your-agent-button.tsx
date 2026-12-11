@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 
+import type { RelevanCollector } from "./collector.js";
 import type { PublicIndexLocation } from "./urls.js";
 
 import {
@@ -21,8 +22,13 @@ export interface AskYourAgentProps extends PublicIndexLocation {
   question: string;
   /** The name of the site in the prompt. */
   siteName?: string;
-  /** The search session of the reader. Defaults to the session that the Relevan client keeps. */
+  /**
+   * The search session of the reader. Defaults to the session of `collector`, or
+   * without one, to the session that the Relevan client keeps.
+   */
   sessionId?: string;
+  /** The behavior event collector of the page. The agent search then joins its session. */
+  collector?: RelevanCollector;
   /** Shows "Connect with MCP" first in the menu. On by default. */
   mcp?: boolean;
   /** The text of the button. Defaults to "Ask your AI". */
@@ -40,6 +46,36 @@ export interface AskYourAgentProps extends PublicIndexLocation {
 }
 
 /**
+ * The session of the collector, or the session of the client without one. A
+ * collector gives no session when the shopper declined or Global Privacy Control
+ * is on, and then the agent search joins nothing.
+ */
+function defaultSessionId(collector: RelevanCollector | undefined): string | undefined {
+  return collector === undefined ? readStoredSessionId() : collector.getIds().session_id;
+}
+
+/** The prompt for the assistants, built again only when one of its inputs changes. */
+function useAgentPrompt(
+  { apiBaseUrl, orgSlug, indexName }: PublicIndexLocation,
+  question: string,
+  siteName: string | undefined,
+  sessionId: string | undefined,
+): string {
+  return useMemo(
+    () =>
+      buildAgentPrompt({
+        apiBaseUrl,
+        orgSlug,
+        indexName,
+        question,
+        ...(siteName === undefined ? {} : { siteName }),
+        ...(sessionId === undefined ? {} : { sessionId }),
+      }),
+    [apiBaseUrl, orgSlug, indexName, question, siteName, sessionId],
+  );
+}
+
+/**
  * A button that opens a menu: "Connect with MCP", then the AI assistants. Each
  * assistant opens in a new tab with a prompt that points it at the keyless agent
  * routes of the index.
@@ -48,6 +84,7 @@ export function AskYourAgent({
   question,
   siteName,
   sessionId,
+  collector,
   mcp = true,
   label = "Ask your AI",
   providers,
@@ -60,21 +97,9 @@ export function AskYourAgent({
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const { apiBaseUrl, orgSlug, indexName } = location;
   const hasQuestion = question.trim().length > 0;
-  const session = sessionId ?? (open ? readStoredSessionId() : undefined);
-  const prompt = useMemo(
-    () =>
-      buildAgentPrompt({
-        apiBaseUrl,
-        orgSlug,
-        indexName,
-        question,
-        ...(siteName === undefined ? {} : { siteName }),
-        ...(session === undefined ? {} : { sessionId: session }),
-      }),
-    [apiBaseUrl, orgSlug, indexName, question, siteName, session],
-  );
+  const session = sessionId ?? (open ? defaultSessionId(collector) : undefined);
+  const prompt = useAgentPrompt(location, question, siteName, session);
   const items = AGENT_PROVIDERS.filter(
     (provider) => providers === undefined || providers.includes(provider.id),
   );

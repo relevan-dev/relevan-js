@@ -8,5 +8,11 @@
     "outDir": "dist"
   },
   "include": ["src/**/*"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test-fixtures.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test-fixtures.ts",
+    "src/collector-test-helpers.ts",
+    "src/collector-script.ts"
+  ]
 }

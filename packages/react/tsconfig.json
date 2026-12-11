@@ -6,5 +6,11 @@
     "types": [],
     "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*", "example/**/*", "vitest.config.ts"]
+  "include": [
+    "src/**/*",
+    "example/**/*",
+    "vitest.config.ts",
+    "vitest.global-setup.ts",
+    "vite.collector.config.ts"
+  ]
 }

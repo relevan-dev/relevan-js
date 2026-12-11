@@ -21,6 +21,17 @@ export {
   type SearchOptions,
 } from "./client.js";
 export {
+  type CartEvent,
+  createRelevanCollector,
+  type ImpressionEvent,
+  type ObjectEvent,
+  type PurchaseEvent,
+  type PurchaseLine,
+  type RelevanCollector,
+  type RelevanCollectorOptions,
+  type UbiEvent,
+} from "./collector.js";
+export {
   escapeHtml,
   mapHitToDocSearch,
   type DocSearchFieldNames,
