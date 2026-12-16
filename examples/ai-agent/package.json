@@ -1,0 +1,18 @@
+{
+  "name": "example-ai-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ai-sdk": "node src/ai-sdk.ts",
+    "build": "tsc -p tsconfig.json",
+    "mastra": "node src/mastra.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "catalog:",
+    "@mastra/core": "catalog:",
+    "@relevan-dev/ai": "workspace:*",
+    "ai": "catalog:",
+    "zod": "catalog:"
+  }
+}
