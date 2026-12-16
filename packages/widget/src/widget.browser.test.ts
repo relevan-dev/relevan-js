@@ -1,0 +1,172 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+
+import {
+  FEEDBACK_URL,
+  SEARCH_URL,
+  jsonResponse,
+  location,
+  requestHeader,
+  requestJson,
+  requestUrl,
+  searchHit,
+  searchResponse,
+} from "./test-fixtures.js";
+import { type RelevanWidget, init } from "./widget.js";
+
+const HITS = [
+  searchHit("doc-no-url", { title: "A hit with no URL" }),
+  searchHit("doc-keys", {
+    title: "Rotate a key",
+    url: "#keys",
+    content: "Rotate the publishable key of an index.",
+  }),
+  searchHit(
+    "doc-limits",
+    { title: "Rate limits", url: "#limits", content: "<img src=x onerror=alert(1)>" },
+    { content: ["Each key can search <em>60</em> times a minute. <b>bold</b>"] },
+  ),
+];
+
+function relevanApi(hits = HITS) {
+  return vi.fn<typeof fetch>(async (input, request) => {
+    if (requestUrl(input) === FEEDBACK_URL) {
+      return jsonResponse({ message: "Feedback recorded" });
+    }
+    const body = requestJson(request);
+    const query = typeof body === "object" && body !== null && "query" in body ? body.query : "";
+    return jsonResponse(searchResponse(hits, `q-${String(query)}`));
+  });
+}
+
+function callsTo(fetchMock: ReturnType<typeof relevanApi>, url: string) {
+  return fetchMock.mock.calls.filter(([input]) => requestUrl(input) === url);
+}
+
+function preventNavigation(event: MouseEvent) {
+  event.preventDefault();
+}
+
+describe("the widget", () => {
+  let widget: RelevanWidget | undefined;
+
+  beforeEach(() => {
+    window.addEventListener("click", preventNavigation);
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    widget?.close();
+    widget?.destroy();
+    widget = undefined;
+    window.removeEventListener("click", preventNavigation);
+  });
+
+  it("sends a click with the queryId and position by default when the reader clicks a result", async () => {
+    const fetchMock = relevanApi();
+    widget = init({ ...location, fetch: fetchMock, debounceMs: 0 });
+
+    await page.getByRole("button", { name: /search/i }).click();
+    await userEvent.keyboard("rate");
+    const limits = page.getByRole("option", { name: /Rate limits/ });
+    await expect.element(limits).toBeVisible();
+    await limits.click();
+
+    const clicks = callsTo(fetchMock, FEEDBACK_URL);
+    expect(clicks.map(([, request]) => requestJson(request))).toEqual([
+      {
+        actionName: "click",
+        queryId: "q-rate",
+        objectId: "doc-limits",
+        // The position in the response, which counts the hit that the widget left out.
+        position: 2,
+        sessionId: "session-1",
+      },
+    ]);
+    expect(requestHeader(clicks[0]?.[1], "x-relevan-integration")).toBe("widget/0.1.0");
+  });
+
+  it("labels each search with the widget and searches in search mode", async () => {
+    const fetchMock = relevanApi();
+    widget = init({ ...location, fetch: fetchMock, debounceMs: 0, size: 5 });
+
+    widget.open("keys");
+    await expect.element(page.getByRole("option", { name: /Rotate a key/ })).toBeVisible();
+
+    const [search] = callsTo(fetchMock, SEARCH_URL);
+    expect(requestJson(search?.[1])).toEqual({ query: "keys", size: 5, mode: "search" });
+    expect(requestHeader(search?.[1], "x-relevan-integration")).toBe("widget/0.1.0");
+    expect(requestHeader(search?.[1], "x-api-key")).toBe("relevan_pub_test");
+  });
+
+  it("sends a click and navigates when the reader picks a result with the arrow keys and Enter", async () => {
+    const fetchMock = relevanApi();
+    const navigate = vi.fn<(url: string) => void>();
+    widget = init({ ...location, fetch: fetchMock, debounceMs: 0, navigate });
+
+    widget.open("key");
+    await expect.element(page.getByRole("option", { name: /Rate limits/ })).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+
+    expect(navigate.mock.calls).toEqual([["#limits"]]);
+    expect(callsTo(fetchMock, FEEDBACK_URL).map(([, request]) => requestJson(request))).toEqual([
+      expect.objectContaining({ queryId: "q-key", objectId: "doc-limits", position: 2 }),
+    ]);
+  });
+
+  it("marks the highlights and shows document text as text, not markup", async () => {
+    widget = init({ ...location, fetch: relevanApi(), debounceMs: 0 });
+
+    widget.open("limits");
+    const limits = page.getByRole("option", { name: /Rate limits/ });
+    await expect.element(limits).toBeVisible();
+    expect(limits.element().textContent).toBe(
+      "Rate limitsEach key can search 60 times a minute. <b>bold</b>",
+    );
+    await expect.element(limits.getByText("60", { exact: true })).toBeVisible();
+    expect(limits.element().querySelectorAll("img, b")).toHaveLength(0);
+    expect(limits.element().querySelector("mark")?.textContent).toBe("60");
+  });
+
+  it("opens on Ctrl+K and says when nothing matched", async () => {
+    widget = init({ ...location, fetch: relevanApi([]), debounceMs: 0 });
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+    const host = document.querySelector("relevan-search");
+    expect(host?.shadowRoot?.activeElement?.getAttribute("role")).toBe("combobox");
+    await userEvent.keyboard("zzz");
+
+    await expect.element(page.getByText("No results for “zzz”")).toBeVisible();
+  });
+
+  it("puts the button in the container", async () => {
+    const nav = document.createElement("nav");
+    nav.id = "nav";
+    document.body.append(nav);
+    widget = init({
+      ...location,
+      fetch: relevanApi(),
+      container: "#nav",
+      placeholder: "Search docs",
+    });
+
+    await expect.element(page.getByRole("button", { name: /Search docs/ })).toBeVisible();
+    expect(nav.querySelector("relevan-search")?.hasAttribute("floating")).toBe(false);
+    nav.remove();
+  });
+
+  it("sends no conversion until the events route takes them", async () => {
+    const fetchMock = relevanApi();
+    widget = init({ ...location, fetch: fetchMock, debounceMs: 0 });
+
+    widget.open("key");
+    await page.getByRole("option", { name: /Rotate a key/ }).click();
+    const sent = await widget.reportConversion({ label: "signup" });
+
+    expect(sent).toBe(false);
+    expect(fetchMock.mock.calls.map(([input]) => requestUrl(input))).toEqual([
+      SEARCH_URL,
+      FEEDBACK_URL,
+    ]);
+  });
+});

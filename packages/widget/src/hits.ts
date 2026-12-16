@@ -1,0 +1,123 @@
+// Turns the hits of a search into the rows of the widget. The rows hold plain
+// text and marked ranges, never HTML, so a document cannot inject markup.
+
+import type { SearchHit } from "@relevan-dev/client";
+
+/** The document fields that the widget reads. */
+export interface WidgetFields {
+  /** The title of the result. Defaults to `title`. */
+  title?: string;
+  /** The URL of the page. Defaults to `url`. A hit with no URL is left out. */
+  url?: string;
+  /** The text for the snippet. Defaults to `content`. */
+  content?: string;
+}
+
+/** A piece of text, marked when it matched the query. */
+export interface TextPart {
+  text: string;
+  marked: boolean;
+}
+
+/** One row of the result list. */
+export interface WidgetHit {
+  objectId: string;
+  /** The 0-based position of the hit in the search response, which a click reports. */
+  position: number;
+  url: string;
+  title: string;
+  snippet: TextPart[];
+}
+
+export const DEFAULT_FIELDS: Required<WidgetFields> = {
+  title: "title",
+  url: "url",
+  content: "content",
+};
+
+const SNIPPET_LENGTH = 160;
+
+function textField(document: Record<string, unknown>, field: string): string | undefined {
+  const value = document[field];
+  const first: unknown = Array.isArray(value) ? value[0] : value;
+  if (typeof first === "number") {
+    return String(first);
+  }
+  if (typeof first !== "string") {
+    return undefined;
+  }
+  const trimmed = first.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+/**
+ * The URL when it opens a page: an http or https URL, or a URL relative to the
+ * page. A document can hold any text, so a `javascript:` or `data:` URL is refused.
+ */
+export function pageUrl(url: string): string | undefined {
+  try {
+    const { protocol } = new URL(url, "https://relative.invalid/");
+    return protocol === "http:" || protocol === "https:" ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const MARK_TAG = /<\/?(?:em|mark)>/g;
+
+/** Splits a highlight fragment of the API on its `<em>` or `<mark>` tags. */
+export function highlightParts(fragment: string): TextPart[] {
+  const parts: TextPart[] = [];
+  let marked = false;
+  let start = 0;
+  for (const match of fragment.matchAll(MARK_TAG)) {
+    const text = fragment.slice(start, match.index);
+    if (text.length > 0) {
+      parts.push({ text, marked });
+    }
+    marked = !match[0].startsWith("</");
+    start = match.index + match[0].length;
+  }
+  const rest = fragment.slice(start);
+  if (rest.length > 0) {
+    parts.push({ text: rest, marked });
+  }
+  return parts;
+}
+
+function cut(text: string): string {
+  const characters = Array.from(text.replace(/\s+/g, " "));
+  if (characters.length <= SNIPPET_LENGTH) {
+    return characters.join("");
+  }
+  return `${characters.slice(0, SNIPPET_LENGTH).join("").trimEnd()}…`;
+}
+
+/** Maps the hits of one response to rows. A hit with no URL, or a URL that opens no page, is left out. */
+export function widgetHits(hits: readonly SearchHit[], fields: WidgetFields = {}): WidgetHit[] {
+  const names = { ...DEFAULT_FIELDS, ...fields };
+  return hits.flatMap((hit, position) => {
+    const rawUrl = textField(hit.document, names.url);
+    const url = rawUrl === undefined ? undefined : pageUrl(rawUrl);
+    if (url === undefined) {
+      return [];
+    }
+    const fragment = hit.highlights?.[names.content]?.[0];
+    const content = textField(hit.document, names.content);
+    let snippet: TextPart[] = [];
+    if (fragment !== undefined) {
+      snippet = highlightParts(fragment);
+    } else if (content !== undefined) {
+      snippet = [{ text: cut(content), marked: false }];
+    }
+    return [
+      {
+        objectId: hit.id,
+        position,
+        url,
+        title: textField(hit.document, names.title) ?? hit.id,
+        snippet,
+      },
+    ];
+  });
+}
