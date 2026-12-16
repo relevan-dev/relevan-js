@@ -23,7 +23,7 @@ export default defineConfig({
       },
     },
     {
-      files: ["examples/next/app/**"],
+      files: ["examples/next/app/**", "examples/next-server/app/**", "examples/next-server/pages/**"],
       rules: {
         "import/no-default-export": "off", // Next.js loads a page and a layout from their default export
       },

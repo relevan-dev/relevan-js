@@ -21,6 +21,7 @@ catalog:
   react: ^19.2.8
   react-dom: ^19.2.8
   react-instantsearch: ^7.56.0
+  server-only: ^0.0.1
   typescript: ~7.0.2
   vite: ^8.1.0
   vitest: ^5.1.0
