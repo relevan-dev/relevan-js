@@ -19,6 +19,10 @@ export function indexRouteUrl(
   indexName: string,
   route: string,
 ): string {
-  const base = apiBaseUrl.replace(/\/+$/, "");
+  let end = apiBaseUrl.length;
+  while (end > 0 && apiBaseUrl[end - 1] === "/") {
+    end -= 1;
+  }
+  const base = apiBaseUrl.slice(0, end);
   return `${base}/${version}/${encodeURIComponent(orgSlug)}/indexes/${encodeURIComponent(indexName)}/${route}`;
 }
