@@ -9,6 +9,11 @@ export {
   type SearchOptions,
 } from "./client.js";
 export {
+  createRelevanSearchClient,
+  type RelevanSearchClient,
+  type RelevanSearchClientOptions,
+} from "./search-client.js";
+export {
   type CartEvent,
   type CollectorIds,
   createRelevanCollector,
