@@ -110,7 +110,7 @@ pnpm pack:check       # lists the files of each package tarball
 
 ## Releasing
 
-Versions and changelogs come from [Changesets](https://github.com/changesets/changesets). A pull request that changes a published package adds a changeset with `pnpm changeset`. On `main`, the Release workflow (`.github/workflows/release.yml`) opens a "chore: release packages" pull request that bumps the versions. Merging it publishes the new versions to npm.
+Versions and changelogs come from [Changesets](https://github.com/changesets/changesets). A pull request that changes a published package adds a changeset with `pnpm changeset`. On `main`, the Release workflow (`.github/workflows/release.yml`) opens a "chore: release packages" pull request that bumps the versions. Its version step, `pnpm version-packages`, also writes each new version into the `VERSION` constant of `src/version.ts` (`pnpm sync-versions`), which names the package in the `X-Relevan-Integration` header. Merging it publishes the new versions to npm.
 
 The workflow publishes with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers): GitHub Actions OIDC in the GitHub environment `npm`, with provenance, and no npm token. npm lets a package trust a workflow only after the package exists, so the first version of a new package is published by hand:
 

@@ -13,9 +13,10 @@
     "lint:fix": "oxlint --fix-suggestions",
     "pack:check": "pnpm --filter './packages/*' exec npm pack --dry-run",
     "release": "pnpm build && changeset publish",
+    "sync-versions": "node scripts/sync-versions.ts",
     "test": "pnpm --filter './packages/*' test",
     "test:browser": "playwright install --only-shell chromium",
-    "version-packages": "changeset version && oxfmt"
+    "version-packages": "changeset version && pnpm sync-versions && oxfmt"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",
