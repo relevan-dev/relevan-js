@@ -1,0 +1,48 @@
+{
+  "name": "@relevan-dev/widget",
+  "version": "0.1.0",
+  "description": "A drop-in search box with autocomplete for any website, from one script tag",
+  "keywords": [
+    "autocomplete",
+    "relevan",
+    "search",
+    "web-component",
+    "widget"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/widget#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/widget"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "unpkg": "./dist/relevan-widget.js",
+  "jsdelivr": "./dist/relevan-widget.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && vite build -c vite.widget.config.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan-dev/client": "workspace:^"
+  }
+}

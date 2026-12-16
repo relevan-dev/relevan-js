@@ -10,6 +10,11 @@ export interface PublicIndexLocation {
 
 /** The URL of the public routes of one index: `{apiBaseUrl}/v1/public/{orgSlug}/indexes/{indexName}`. */
 export function publicIndexUrl({ apiBaseUrl, orgSlug, indexName }: PublicIndexLocation): string {
-  const base = apiBaseUrl.replace(/\/+$/, "");
+  let end = apiBaseUrl.length;
+  // A loop, not /\/+$/, which runs in quadratic time on a URL with many slashes.
+  while (end > 0 && apiBaseUrl[end - 1] === "/") {
+    end -= 1;
+  }
+  const base = apiBaseUrl.slice(0, end);
   return `${base}/v1/public/${encodeURIComponent(orgSlug)}/indexes/${encodeURIComponent(indexName)}`;
 }
