@@ -6,4 +6,5 @@ next-env.d.ts
 *.tsbuildinfo
 *.tgz
 .vitest-attachments/
+.vitest/
 __screenshots__/

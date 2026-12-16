@@ -12,6 +12,7 @@ catalog:
   "@types/react": ^19.2.14
   "@types/react-dom": ^19.2.3
   "@vitest/browser-playwright": ^5.1.0
+  instantsearch.js: ^4.124.0
   next: 16.4.6
   oxfmt: ^0.78.0
   oxlint: ~1.93.0
@@ -19,6 +20,7 @@ catalog:
   playwright: ^1.65.0
   react: ^19.2.8
   react-dom: ^19.2.8
+  react-instantsearch: ^7.56.0
   server-only: ^0.0.1
   typescript: ~7.0.2
   vite: ^8.1.0
