@@ -1,5 +1,6 @@
 // Writes the version of each package.json into the `VERSION` constant of its
-// src/version.ts. `changeset version` bumps package.json only, so the release
+// src/version.ts. Every package must have that file, so a new package cannot
+// miss the step. `changeset version` bumps package.json only, so the release
 // pull request runs this after it, and the integration label of each package
 // names the version that npm publishes.
 
@@ -10,10 +11,16 @@ const VERSION_PATTERN = /export const VERSION = "[^"]*";/;
 
 const packagesDir = join(import.meta.dirname, "..", "packages");
 
-for (const name of readdirSync(packagesDir)) {
+const names = readdirSync(packagesDir).filter((name) =>
+  existsSync(join(packagesDir, name, "package.json")),
+);
+
+for (const name of names) {
   const versionFile = join(packagesDir, name, "src", "version.ts");
   if (!existsSync(versionFile)) {
-    continue;
+    throw new Error(
+      `packages/${name} has no src/version.ts. Add one with export const VERSION = "<version>";`,
+    );
   }
   const manifest: unknown = JSON.parse(
     readFileSync(join(packagesDir, name, "package.json"), "utf8"),
