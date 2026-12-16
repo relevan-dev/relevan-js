@@ -6,6 +6,7 @@ JavaScript and React clients for [Relevan](https://relevan.dev) search. They cal
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@relevan-dev/client`](packages/client) | A small, browser-safe client for the public routes: search, click tracking, and the behavior event collector (also as a script tag). No dependencies. Its `/server` entry is a client for the private routes with a secret API key, for server code. |
 | [`@relevan-dev/react`](packages/react)   | React on top of `@relevan-dev/client`: a DocSearch adapter, the `useRelevanSearch` hook, the `<AskYourAgent>` button with an MCP connect panel, and the agent-link helpers.                                                                          |
+| [`@relevan-dev/widget`](packages/widget) | A drop-in search button and modal for any website, from one script tag or `init()`. Clicks go back to Relevan by default. Themed with `--relevan-*` custom properties.                                                                               |
 
 ## Install
 

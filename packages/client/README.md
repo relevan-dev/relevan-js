@@ -40,6 +40,8 @@ const client = createRelevanClient({
 
 Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan-dev/react` does with `react/<version>`.
 
+`createRelevanSearchClient` takes the same options, without `collector` and `collect`, and returns a client with `search` and `trackClick` only. It does not load the collector, so a script-tag bundle that does not collect behavior events stays small. `@relevan-dev/widget` uses it.
+
 ## The collector
 
 The collector sends clicks, product views, add-to-cart events, and purchases to Relevan, tied to the search that led to them. It needs no React. A page starts it in one of three ways.
