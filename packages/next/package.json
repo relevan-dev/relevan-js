@@ -1,0 +1,65 @@
+{
+  "name": "@relevan-dev/next",
+  "version": "0.1.0",
+  "description": "Relevan search for Next.js: server search, a route handler, and components that report clicks and conversions from the server",
+  "keywords": [
+    "nextjs",
+    "react",
+    "relevan",
+    "search"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/next#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/next"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "browser": "./dist/server-browser.js",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan-dev/client": "workspace:^",
+    "@relevan-dev/react": "workspace:^",
+    "server-only": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vitest-browser-react": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "^15.0.0 || ^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

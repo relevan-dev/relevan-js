@@ -221,6 +221,9 @@ catalogs:
     react-dom:
       specifier: ^19.2.8
       version: 19.3.1
+    server-only:
+      specifier: ^0.0.1
+      version: 0.0.1
     typescript:
       specifier: ~7.0.2
       version: 7.0.2
@@ -297,6 +300,28 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
 
+  examples/next-server:
+    dependencies:
+      '@relevan-dev/next':
+        specifier: workspace:*
+        version: link:../../packages/next
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+
   examples/vite:
     dependencies:
       '@docsearch/css':
@@ -323,6 +348,37 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
 
   packages/client: {}
+
+  packages/next:
+    dependencies:
+      '@relevan-dev/client':
+        specifier: workspace:^
+        version: link:../client
+      '@relevan-dev/react':
+        specifier: workspace:^
+        version: link:../react
+      server-only:
+        specifier: 'catalog:'
+        version: 0.0.1
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      vitest-browser-react:
+        specifier: 'catalog:'
+        version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
 
   packages/react:
     dependencies:
@@ -1750,6 +1806,9 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  server-only@0.0.1:
+    resolution: {integrity: sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==}
+
   sharp@0.35.6:
     resolution: {integrity: sha512-6MTx2/BiKtKIqmYG49Rovjaw9pSk/CM8w4Dy6gMCPFKw+ZpK/icwIJQnEGlkIzCR+HS4arUBzxNM6sE9CgNyeA==}
     engines: {node: '>=20.9.0'}
@@ -3105,6 +3164,8 @@ snapshots:
   search-insights@2.17.3: {}
 
   semver@7.8.6: {}
+
+  server-only@0.0.1: {}
 
   sharp@0.35.6(@types/node@24.19.4):
     dependencies:

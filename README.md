@@ -6,6 +6,7 @@ JavaScript and React clients for [Relevan](https://relevan.dev) search. They cal
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@relevan-dev/client`](packages/client) | A small, browser-safe client for the public routes: search, click tracking, and the behavior event collector (also as a script tag). No dependencies. Its `/server` entry is a client for the private routes with a secret API key, for server code. |
 | [`@relevan-dev/react`](packages/react)   | React on top of `@relevan-dev/client`: a DocSearch adapter, the `useRelevanSearch` hook, the `<AskYourAgent>` button with an MCP connect panel, and the agent-link helpers.                                                                          |
+| [`@relevan-dev/next`](packages/next)     | Next.js on top of both: search in server components and a route handler with a secret key, components that report clicks from the server, and a one-line `reportConversion`.                                                                         |
 
 ## Install
 
@@ -80,6 +81,7 @@ The index needs a publishable key with agent access on, else the agent routes an
 ## Examples
 
 - [`examples/next`](examples/next): a Next.js App Router page. A server component renders the client components and calls the agent-link helpers.
+- [`examples/next-server`](examples/next-server): `@relevan-dev/next` with a route handler, a server-rendered results page, a search box, and a checkout server action that reports the conversion. Run it with `RELEVAN_API_KEY`, `RELEVAN_ORG`, and `RELEVAN_INDEX` set: `pnpm build && pnpm --filter example-next-server dev`.
 - [`examples/vite`](examples/vite): a Vite app with the DocSearch modal, a `useRelevanSearch` list, and `<AskYourAgent>`. Run it against a real index:
 
   ```sh
