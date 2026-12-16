@@ -3,15 +3,18 @@ packages:
   - examples/*
 
 catalog:
+  "@ai-sdk/anthropic": ^4.0.0
   "@changesets/cli": ^3.1.0
   "@docsearch/css": ^5.2.0
   "@docsearch/react": ^5.2.0
+  "@mastra/core": ^1.88.0
   "@tsconfig/node24": ^24.0.4
   "@tsconfig/strictest": ^2.0.8
   "@types/node": ^24.13.3
   "@types/react": ^19.2.14
   "@types/react-dom": ^19.2.3
   "@vitest/browser-playwright": ^5.1.0
+  ai: ^7.1.0
   instantsearch.js: ^4.124.0
   next: 16.4.6
   oxfmt: ^0.78.0
@@ -26,6 +29,7 @@ catalog:
   vite: ^8.1.0
   vitest: ^5.1.0
   vitest-browser-react: ^2.3.0
+  zod: ^4.6.0
 
 catalogMode: strict
 cleanupUnusedCatalogs: true

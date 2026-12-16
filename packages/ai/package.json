@@ -1,0 +1,57 @@
+{
+  "name": "@relevan-dev/ai",
+  "version": "0.0.0",
+  "description": "Relevan search tools for the Vercel AI SDK and Mastra, with feedback on the results that an agent cites and a one-line conversion",
+  "keywords": [
+    "agents",
+    "ai",
+    "ai-sdk",
+    "mastra",
+    "rag",
+    "relevan",
+    "search",
+    "vercel"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/ai#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/ai"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan-dev/client": "workspace:^",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@mastra/core": "catalog:",
+    "ai": "catalog:"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.0"
+  }
+}
