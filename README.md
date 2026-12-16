@@ -2,10 +2,11 @@
 
 JavaScript and React clients for [Relevan](https://relevan.dev) search. They call the public search routes of an index with a publishable key, so a public web page can search an index with no server in between.
 
-| Package                                  | What it is                                                                                                                                                                                                                                           |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@relevan-dev/client`](packages/client) | A small, browser-safe client for the public routes: search, click tracking, and the behavior event collector (also as a script tag). No dependencies. Its `/server` entry is a client for the private routes with a secret API key, for server code. |
-| [`@relevan-dev/react`](packages/react)   | React on top of `@relevan-dev/client`: a DocSearch adapter, the `useRelevanSearch` hook, the `<AskYourAgent>` button with an MCP connect panel, and the agent-link helpers.                                                                          |
+| Package                                                | What it is                                                                                                                                                                                                                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@relevan-dev/client`](packages/client)               | A small, browser-safe client for the public routes: search, click tracking, and the behavior event collector (also as a script tag). No dependencies. Its `/server` entry is a client for the private routes with a secret API key, for server code. |
+| [`@relevan-dev/react`](packages/react)                 | React on top of `@relevan-dev/client`: a DocSearch adapter, the `useRelevanSearch` hook, the `<AskYourAgent>` button with an MCP connect panel, and the agent-link helpers.                                                                          |
+| [`@relevan-dev/instantsearch`](packages/instantsearch) | A search client for Algolia InstantSearch (JS, React, and Vue), with an `insights` client that sends clicks and conversions as feedback, and a server handler at `/server` that sends them with a secret key.                                        |
 
 ## Install
 
@@ -80,6 +81,7 @@ The index needs a publishable key with agent access on, else the agent routes an
 ## Examples
 
 - [`examples/next`](examples/next): a Next.js App Router page. A server component renders the client components and calls the agent-link helpers.
+- [`examples/instantsearch-next`](examples/instantsearch-next): a Next.js app with React InstantSearch, the server handler at `/api/relevan`, and a server action that reports a conversion. Set `RELEVAN_API_KEY`, `RELEVAN_ORG`, and `NEXT_PUBLIC_RELEVAN_INDEX`, then `pnpm --filter example-instantsearch-next dev`.
 - [`examples/vite`](examples/vite): a Vite app with the DocSearch modal, a `useRelevanSearch` list, and `<AskYourAgent>`. Run it against a real index:
 
   ```sh
