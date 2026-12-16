@@ -11,6 +11,12 @@ export default defineConfig({
   overrides: [
     ...(base.overrides ?? []),
     {
+      files: ["scripts/**"],
+      rules: {
+        "import/no-nodejs-modules": "off", // the repository scripts run in Node and read and write files
+      },
+    },
+    {
       files: ["examples/**"],
       rules: {
         "react/jsx-no-literals": "off", // the example apps show fixed English text and have no translations
