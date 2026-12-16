@@ -2,6 +2,8 @@
 
 A small, browser-safe client for the public search routes of a Relevan index. It searches, records clicks, and collects behavior events with a publishable key, from a public web page with no server in between. It has no dependencies and runs in any framework.
 
+For server code, the package also has `@relevan-dev/client/server`: a client for the private routes with a secret API key. See [The server client](#the-server-client).
+
 For React components, a search hook, and the DocSearch adapter, use [`@relevan-dev/react`](https://github.com/relevan-dev/relevan-js/tree/main/packages/react), which is built on this package.
 
 ## Install
@@ -124,6 +126,58 @@ collector.purchase({
 - `setConsent(true)`, from the consent banner of the site, creates a `client_id` that follows the browser across sessions for 13 months. Without it, the collector keeps no `client_id`, and a shopper is tracked only within a session. `setConsent(false)` stops all sends, drops the waiting events, and removes the `client_id`, the session id, and the stored searches, on every later page too, until `setConsent(true)`. Global Privacy Control (`navigator.globalPrivacyControl`) does the same, whatever `setConsent` says.
 - `getIds()` returns `{ client_id, session_id }` in the names of the events route. Save them on the cart or order, and send them with the purchase from your server, so the purchase joins the session. `client_id` is there only with consent. Both are absent after `setConsent(false)` or with Global Privacy Control.
 - `flush()` sends the waiting events now. `stop()` removes the page listeners.
+
+## The server client
+
+`@relevan-dev/client/server` calls the private routes of the indexes of one organization with a read or write API key (`relevan_read_...` or `relevan_write_...`). The key is a secret, so use the server client only in server code: a route handler, a server action, a server component, or a backend job. Feedback from the server is recorded as `production` feedback at full weight. Feedback from a page with a publishable key is recorded as `public` and counts for less, and a publishable key cannot send a conversion.
+
+```ts
+import { createRelevanServerClient } from "@relevan-dev/client/server";
+
+const relevan = createRelevanServerClient({
+  orgSlug: "acme",
+  apiKey: process.env.RELEVAN_API_KEY!,
+});
+
+// 1. Search. Keep searchContext.queryId next to the results that you show.
+const response = await relevan.search("docs", {
+  query: "rate limits",
+  size: 10,
+  sessionId, // the sessionId of an earlier response, to continue the session
+  customerId, // a stable id of the logged-in user, if any
+});
+const { queryId } = response.searchContext;
+
+// 2. When the reader picks a result, report the click with its 0-based position.
+await relevan.click("docs", { queryId, objectId: hit.id, position, sessionId });
+
+// 3. When the reader converts, report the conversion.
+await relevan.conversion("docs", { label: "signup", objectId: hit.id, queryId, sessionId });
+```
+
+Feedback is a required part of each Relevan integration: send a click for each picked result and a conversion for each closing event, such as a purchase, a signup, or a hire. The click is a weak signal and the conversion is the strong one, so send both. Frameworks with a server, such as Next.js through [`@relevan-dev/next`](https://github.com/relevan-dev/relevan-js/tree/main/packages/next), send them for you.
+
+| Method                         | Route                                              |
+| ------------------------------ | -------------------------------------------------- |
+| `search(index, request)`       | `POST /v1/{orgSlug}/indexes/{index}/search`        |
+| `click(index, event)`          | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
+| `conversion(index, event)`     | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
+| `feedback(index, event)`       | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
+| `events(index, events)`        | `POST /v1/{orgSlug}/indexes/{index}/events`        |
+| `filterValues(index, request)` | `POST /v1/{orgSlug}/indexes/{index}/filter-values` |
+
+- `search` takes the fields of the public search request, plus `sessionId`, `customerId`, `partition`, `routing`, and `boost`. Both `mode: "search"` and `mode: "autocomplete"` return a `queryId`.
+- `feedback` sends any action: `click`, `conversion`, `llm_judgment`, or `search_judgment`, with `source: "eval"` for a test run. `click` and `conversion` are short forms of it.
+- `events` sends 1 to 50 behavior events in UBI fields, such as one `purchase` event per line of an order with its `order_id`, `value`, and `currency`.
+- An error response rejects with a `RelevanError` that has `status` and `retryAfterSeconds`.
+- Each request sends `X-Relevan-Integration: js-server/<version>`. A library on top of the client names itself with the `integration` option.
+- `apiBaseUrl` defaults to `https://api.relevan.dev`. `fetch` replaces the global `fetch`.
+
+The feedback route is under `/v1-beta` while the other routes are under `/v1`. The client builds its URL from one constant, `FEEDBACK_API_VERSION`, so a move of the route to `/v1` changes one line.
+
+### It stays out of the page
+
+The `browser` export condition of `@relevan-dev/client/server` resolves to a module that throws, so a bundle for the page gets none of the server code. A bundler that ignores the condition still gets an error when the module loads in a browser, and `createRelevanServerClient` throws there too. The client also refuses a publishable key: use `createRelevanClient` for it.
 
 ## Publishable keys and allowed origins
 
