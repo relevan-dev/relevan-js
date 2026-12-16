@@ -1,0 +1,60 @@
+{
+  "name": "@relevan-dev/instantsearch",
+  "version": "0.0.0",
+  "description": "A Relevan search client for Algolia InstantSearch, with click and conversion feedback wired by default",
+  "keywords": [
+    "algolia",
+    "instantsearch",
+    "react-instantsearch",
+    "relevan",
+    "search",
+    "vue-instantsearch"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/instantsearch#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/instantsearch"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan-dev/client": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "instantsearch.js": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-instantsearch": "catalog:",
+    "vitest-browser-react": "catalog:"
+  }
+}
