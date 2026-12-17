@@ -12,6 +12,7 @@ JavaScript and React clients for [Relevan](https://relevan.dev) search. They cal
 | [`@relevan-dev/widget`](packages/widget)               | A drop-in search button and modal for any website, from one script tag or `init()`. Clicks go back to Relevan by default. Themed with `--relevan-*` custom properties.                                                                               |
 | [`@relevan-dev/instantsearch`](packages/instantsearch) | A search client for Algolia InstantSearch (JS, React, and Vue), with an `insights` client that sends clicks and conversions as feedback, and a server handler at `/server` that sends them with a secret key.                                        |
 | [`@relevan-dev/ai`](packages/ai)                       | Search tools for the Vercel AI SDK, which also run in Mastra. The answer's cited results, the model's judgment of each search, and a one-line conversion go back to Relevan from the server.                                                         |
+| [`@relevan-dev/langchain`](packages/langchain)         | A retriever and agent tools for LangChain JS and LangGraph. Each Document keeps its queryId, the answer's cited results and the model's judgment of each search go back to Relevan, and a conversion takes one line.                                 |
 
 ## Install
 
@@ -90,6 +91,7 @@ The index needs a publishable key with agent access on, else the agent routes an
 - [`examples/nuxt`](examples/nuxt): `@relevan-dev/nuxt` with a search box, a server-rendered results page, a signup button, and a checkout server route that reports the conversion. Run it with `NUXT_RELEVAN_API_KEY`, `NUXT_RELEVAN_ORG`, and `NUXT_RELEVAN_INDEX` set: `pnpm build && pnpm --filter example-nuxt dev`.
 - [`examples/instantsearch-next`](examples/instantsearch-next): a Next.js app with React InstantSearch, the server handler at `/api/relevan`, and a server action that reports a conversion. Set `RELEVAN_API_KEY`, `RELEVAN_ORG`, and `NEXT_PUBLIC_RELEVAN_INDEX`, then `pnpm --filter example-instantsearch-next dev`.
 - [`examples/ai-agent`](examples/ai-agent): an agent on the Vercel AI SDK and the same agent in Mastra, with the search and feedback tools. Set `RELEVAN_API_KEY`, `RELEVAN_ORG`, `RELEVAN_INDEX`, and `ANTHROPIC_API_KEY`, then `pnpm build && pnpm --filter example-ai-agent ai-sdk "your question"` (or `mastra`).
+- [`examples/langchain-agent`](examples/langchain-agent): a LangChain agent with the search and feedback tools, and a retrieval chain, both with the feedback handler. Set `RELEVAN_API_KEY`, `RELEVAN_ORG`, `RELEVAN_INDEX`, and `ANTHROPIC_API_KEY`, then `pnpm build && pnpm --filter example-langchain-agent agent "your question"` (or `rag`).
 - [`examples/vite`](examples/vite): a Vite app with the DocSearch modal, a `useRelevanSearch` list, and `<AskYourAgent>`. Run it against a real index:
 
   ```sh

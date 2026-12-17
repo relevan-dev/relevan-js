@@ -1,0 +1,17 @@
+{
+  "name": "example-langchain-agent",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agent": "node src/agent.ts",
+    "build": "tsc -p tsconfig.json",
+    "rag": "node src/rag.ts"
+  },
+  "dependencies": {
+    "@langchain/anthropic": "catalog:",
+    "@langchain/core": "catalog:",
+    "@relevan-dev/langchain": "workspace:*",
+    "langchain": "catalog:"
+  }
+}
