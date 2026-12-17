@@ -1,0 +1,51 @@
+{
+  "name": "@relevan-dev/vue",
+  "version": "0.0.0",
+  "description": "Relevan search for Vue 3: a composable and components that report each click, through your server or with a publishable key",
+  "keywords": [
+    "relevan",
+    "search",
+    "vue"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/vue#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/vue"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan-dev/client": "workspace:^"
+  },
+  "devDependencies": {
+    "vitest-browser-vue": "catalog:",
+    "vue": "catalog:"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

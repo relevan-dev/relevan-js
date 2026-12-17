@@ -1,0 +1,16 @@
+{
+  "name": "example-nuxt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev"
+  },
+  "dependencies": {
+    "@relevan-dev/nuxt": "workspace:*",
+    "h3": "catalog:",
+    "nuxt": "catalog:",
+    "vue": "catalog:"
+  }
+}

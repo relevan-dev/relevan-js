@@ -1,0 +1,61 @@
+{
+  "name": "@relevan-dev/nuxt",
+  "version": "0.0.0",
+  "description": "Relevan search for Nuxt: a module with a server route that keeps the API key on the server and reports clicks and conversions from Nitro",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "relevan",
+    "search",
+    "vue"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/nuxt#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/nuxt"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/module.d.ts",
+      "default": "./dist/module.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nuxt/kit": "catalog:",
+    "@relevan-dev/client": "workspace:^",
+    "@relevan-dev/vue": "workspace:^",
+    "h3": "catalog:"
+  },
+  "devDependencies": {
+    "@nuxt/schema": "catalog:",
+    "nuxt": "catalog:",
+    "vue": "catalog:"
+  },
+  "peerDependencies": {
+    "nuxt": "^4.0.0"
+  }
+}
