@@ -39,6 +39,12 @@ export default defineConfig({
       },
     },
     {
+      files: ["examples/nuxt/nuxt.config.ts", "examples/nuxt/server/**"],
+      rules: {
+        "import/no-default-export": "off", // Nuxt loads its config, and Nitro a server route, from the default export
+      },
+    },
+    {
       files: ["examples/next/app/**", "examples/next-server/app/**", "examples/next-server/pages/**"],
       rules: {
         "import/no-default-export": "off", // Next.js loads a page and a layout from their default export

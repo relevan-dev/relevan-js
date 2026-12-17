@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@relevan-dev/nuxt": "workspace:*",
+    "h3": "catalog:",
     "nuxt": "catalog:",
     "vue": "catalog:"
   }

@@ -160,7 +160,7 @@ The route refuses a request from another site (by its `Origin` header) and a bod
 
 ## Server utils
 
-These are imported by themselves in `server/`.
+These are imported by themselves in `server/`, and by name from `@relevan-dev/nuxt/server`.
 
 - `reportConversion(event, conversion, options?)`: `conversion` takes `label`, `objectId`, `queryId`, `index`, `customerId`, and `sessionId`. Everything is optional; see [How feedback works](#how-feedback-works).
 - `relevanSearch(event, request)`: searches from a server route, continues the session of the `relevan_sid` cookie, and sets the cookie. `request` is the Relevan search request, plus `index`, `sessionId`, `customerId`, `partition`, `routing`, and `boost`.
