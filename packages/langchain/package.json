@@ -1,0 +1,56 @@
+{
+  "name": "@relevan-dev/langchain",
+  "version": "0.0.0",
+  "description": "A Relevan retriever and search tool for LangChain JS and LangGraph, with feedback on the documents that an answer cites and a one-line conversion",
+  "keywords": [
+    "agents",
+    "langchain",
+    "langgraph",
+    "rag",
+    "relevan",
+    "retriever",
+    "search"
+  ],
+  "homepage": "https://github.com/relevan-dev/relevan-js/tree/main/packages/langchain#readme",
+  "bugs": {
+    "url": "https://github.com/relevan-dev/relevan-js/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/relevan-dev/relevan-js",
+    "directory": "packages/langchain"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@relevan-dev/client": "workspace:^",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@langchain/core": "catalog:",
+    "langchain": "catalog:"
+  },
+  "peerDependencies": {
+    "@langchain/core": "^1.0.0"
+  }
+}
