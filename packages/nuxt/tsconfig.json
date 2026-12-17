@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "#imports": ["./src/nuxt-imports.d.ts"],
+      "#components": ["./src/nuxt-components.d.ts"]
+    }
+  },
+  "include": ["src/**/*", "*.config.ts"]
+}

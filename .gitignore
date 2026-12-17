@@ -8,3 +8,5 @@ next-env.d.ts
 .vitest-attachments/
 .vitest/
 __screenshots__/
+.nuxt/
+.output/
