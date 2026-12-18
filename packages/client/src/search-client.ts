@@ -79,7 +79,8 @@ export function readStoredSessionId(): string | undefined {
   }
 }
 
-function writeSessionId(sessionId: string): void {
+/** Keeps the search session id in `sessionStorage`, where the clients of this package read it. */
+export function writeSessionId(sessionId: string): void {
   try {
     sessionStorageOrNull()?.setItem(SESSION_STORAGE_KEY, sessionId);
   } catch {
@@ -103,12 +104,17 @@ function isSearchResponse(value: unknown): value is SearchResponse {
   );
 }
 
-function retryAfter(response: Response): number | undefined {
+/** The seconds of the `Retry-After` header, if any. */
+export function retryAfter(response: Response): number | undefined {
   const value = Number(response.headers.get("retry-after"));
   return Number.isFinite(value) && value > 0 ? value : undefined;
 }
 
-async function errorMessage(response: Response): Promise<string> {
+/** The message of an error response of the API. */
+export async function errorMessage(
+  response: Response,
+  fallback = `Relevan search failed with HTTP ${String(response.status)}`,
+): Promise<string> {
   try {
     const body: unknown = await response.json();
     if (typeof body === "object" && body !== null && "message" in body) {
@@ -117,7 +123,7 @@ async function errorMessage(response: Response): Promise<string> {
   } catch {
     // The body is not JSON.
   }
-  return `Relevan search failed with HTTP ${String(response.status)}`;
+  return fallback;
 }
 
 /**
@@ -153,12 +159,18 @@ export function createSearchClient(
   };
   /** The session id of the session, or without one or without consent, the one of the API. */
   function currentSessionId(): string | undefined {
-    return session?.sessionIdForSearch() ?? storedSessionId;
+    return session?.sessionIdForSearch() ?? storedOrLatestSessionId();
+  }
+
+  /** The session id in storage, which an Ask AI turn of the tab can have started, or the one of this client. */
+  function storedOrLatestSessionId(): string | undefined {
+    storedSessionId = readStoredSessionId() ?? storedSessionId;
+    return storedSessionId;
   }
 
   async function search(request: SearchRequest, searchOptions?: SearchOptions) {
     const fromSession = session?.sessionIdForSearch();
-    const sessionId = fromSession ?? storedSessionId;
+    const sessionId = fromSession ?? storedOrLatestSessionId();
     const body = { ...request, ...(sessionId === undefined ? {} : { sessionId }) };
     const response = await doFetch(`${baseUrl}/search`, {
       method: "POST",

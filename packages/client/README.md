@@ -179,6 +179,30 @@ The feedback route is under `/v1-beta` while the other routes are under `/v1`. T
 
 The `browser` export condition of `@relevan-dev/client/server` resolves to a module that throws, so a bundle for the page gets none of the server code. A bundler that ignores the condition still gets an error when the module loads in a browser, and `createRelevanServerClient` throws there too. The client also refuses a publishable key: use `createRelevanClient` for it.
 
+## Ask AI
+
+The `@relevan-dev/client/ask` entry calls the Ask AI routes of an index, with no framework:
+
+```ts
+import { createRelevanAskClient, parseAnswerMarkdown } from "@relevan-dev/client/ask";
+
+const ask = createRelevanAskClient({ apiBaseUrl, orgSlug, indexName, publishableKey });
+const turn = await ask.ask({
+  conversationId: crypto.randomUUID(),
+  messages: [
+    { id: "m-1", role: "user", parts: [{ type: "text", text: "How do I rotate a key?" }] },
+  ],
+  onUpdate: (partial) => render(parseAnswerMarkdown(partial.text)),
+});
+await ask.rate({ turnId: turn.metadata.turnId, queryId: turn.citations[0].queryId, rating: "up" });
+```
+
+- `ask` reads the AI SDK UI message stream into a turn: the answer Markdown, the citations, the top results, and the metadata. It sends the search session of the tab, and keeps the session that the answer starts.
+- `rate` posts a thumbs up or down to `/ask/feedback`. It never rejects.
+- `trackClick` sends click feedback for a cited result.
+- `parseAnswerMarkdown` parses the answer into a tree with no HTML, for a renderer that builds elements. It reads the backslash escapes of the API, so `[1]\:` shows as `[1]:`.
+- `relevanAskTransport` returns the options of the AI SDK `DefaultChatTransport`. See the [@relevan-dev/react README](https://github.com/relevan-dev/relevan-js/tree/main/packages/react#ask-ai).
+
 ## Publishable keys and allowed origins
 
 A publishable key (`relevan_pub_...`) can search one index and post feedback to it. Nothing else. It is not a secret, so it can be in the page. The console creates it on the index page, with a list of allowed origins: exact `scheme://host[:port]` values, `https` only, except `http://localhost` and `http://127.0.0.1` for local development. A request from another origin gets 403. The per-IP, per-key, and per-org limits answer 429 with `Retry-After`.
