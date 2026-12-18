@@ -45,3 +45,21 @@ describe(createRelevanSearchClient, () => {
     expect(client).not.toHaveProperty("collector");
   });
 });
+
+describe("the session of a search client after an Ask AI turn", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it("sends the session that another client of the tab kept after it was created", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse(searchResponse([], { queryId: "q-1", sessionId: "s-ask" })),
+    );
+    const client = createRelevanSearchClient({ ...location, fetch: fetchMock });
+    sessionStorage.setItem(SESSION_STORAGE_KEY, "s-ask");
+
+    await client.search({ query: "keys" });
+
+    expect(requestJson(fetchMock.mock.calls[0]?.[1])).toMatchObject({ sessionId: "s-ask" });
+  });
+});

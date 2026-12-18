@@ -20,6 +20,30 @@ export function searchResponse(
   };
 }
 
+/**
+ * A response of the Ask AI route: the parts as an AI SDK UI message stream,
+ * one SSE event each, split across chunks so a reader must join them.
+ */
+export function askStreamResponse(parts: unknown[], requestId = "q-ask"): Response {
+  const text = `${parts.map((part) => `data: ${JSON.stringify(part)}\n\n`).join("")}data: [DONE]\n\n`;
+  const bytes = new TextEncoder().encode(text);
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (let start = 0; start < bytes.length; start += 7) {
+        controller.enqueue(bytes.slice(start, start + 7));
+      }
+      controller.close();
+    },
+  });
+  return new Response(body, {
+    headers: {
+      "content-type": "text/event-stream",
+      "x-vercel-ai-ui-message-stream": "v1",
+      "x-request-id": requestId,
+    },
+  });
+}
+
 /** A JSON response, as `fetch` returns it. */
 export function jsonResponse(body: unknown, init?: ResponseInit): Response {
   return new Response(JSON.stringify(body), {
