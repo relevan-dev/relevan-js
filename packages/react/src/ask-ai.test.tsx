@@ -95,9 +95,11 @@ describe("the answer of AskAi", () => {
     const hrefs = [...screen.container.querySelectorAll("a")].map((link) =>
       link.getAttribute("href"),
     );
-    expect(hrefs.some((href) => href?.includes("evil.example") === true)).toBe(false);
-    // oxlint-disable-next-line eslint/no-script-url -- the test checks that no link has this scheme
-    expect(hrefs.some((href) => href?.startsWith("javascript:") === true)).toBe(false);
+    expect(hrefs).toEqual([
+      "https://docs.acme.test/guide",
+      "https://docs.acme.test/agent",
+      "https://docs.acme.test/agent",
+    ]);
   });
 
   it("gives a close reason that it does not know a default text", async () => {
