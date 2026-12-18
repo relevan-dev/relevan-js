@@ -38,7 +38,39 @@ export {
   type TermsFilter,
   type UbiEvent,
 } from "@relevan-dev/client";
-export { INTEGRATION_HEADER_VALUE, createRelevanClient } from "./client.js";
+export {
+  INTEGRATION_HEADER_VALUE,
+  createRelevanAskClient,
+  createRelevanClient,
+  relevanAskTransport,
+} from "./client.js";
+export {
+  ASK_FEEDBACK_PATH,
+  ASK_RATING_WINDOW_MS,
+  parseAnswerMarkdown,
+  type AnswerBlock,
+  type AnswerInline,
+  type AskCloseReason,
+  type AskMessage,
+  type AskOutcome,
+  type AskRating,
+  type AskRatingEvent,
+  type AskResult,
+  type AskTurn,
+  type AskTurnMetadata,
+  type RelevanAskClient,
+  type RelevanAskOptions,
+  type RelevanAskTransportOptions,
+} from "@relevan-dev/client/ask";
+export { AskAi, type AskAiProps } from "./ask-ai.js";
+export { AskAnswer, type AskAnswerProps } from "./ask-answer.js";
+export { DEFAULT_ASK_AI_LABELS, type AskAiLabels } from "./ask-labels.js";
+export {
+  useRelevanAsk,
+  type AskEntry,
+  type UseRelevanAskOptions,
+  type UseRelevanAskResult,
+} from "./use-relevan-ask.js";
 export {
   escapeHtml,
   mapHitToDocSearch,
@@ -57,6 +89,7 @@ export {
 export { PoweredByRelevan } from "./powered-by.js";
 export {
   ASK_AGENT_CSS,
+  ASK_AI_CSS,
   RELEVAN_CLASS_NAMES,
   THEME_VARIABLES,
   themeStyle,
