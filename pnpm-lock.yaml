@@ -601,12 +601,21 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
+      ai:
+        specifier: 'catalog:'
+        version: 7.1.4(zod@4.6.7)
+      instantsearch.js:
+        specifier: 'catalog:'
+        version: 4.124.0(algoliasearch@5.65.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      react-instantsearch:
+        specifier: 'catalog:'
+        version: 7.56.0(algoliasearch@5.65.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       vitest-browser-react:
         specifier: 'catalog:'
         version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)

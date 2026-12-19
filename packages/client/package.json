@@ -32,6 +32,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./ask": {
+      "types": "./dist/ask.d.ts",
+      "default": "./dist/ask.js"
+    },
     "./collector": {
       "types": "./dist/collector.d.ts",
       "default": "./dist/collector.js"
