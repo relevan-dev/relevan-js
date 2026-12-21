@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/next",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Relevan search for Next.js: server search, a route handler, and components that report clicks and conversions from the server",
   "keywords": [
     "nextjs",

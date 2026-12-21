@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/nuxt",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Relevan search for Nuxt: a module with a server route that keeps the API key on the server and reports clicks and conversions from Nitro",
   "keywords": [
     "nuxt",
