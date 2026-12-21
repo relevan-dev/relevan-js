@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { conversionEvent, rememberPick, sendConversion } from "./feedback.js";
 import { EVENTS_URL, jsonResponse, location, requestHeader, requestJson } from "./test-fixtures.js";
+import { VERSION } from "./version.js";
 
 const PICK = { queryId: "q-1", objectId: "doc-keys", position: 3 };
 
@@ -24,7 +25,7 @@ describe("conversions", () => {
     expect(sent).toBe(true);
     const [url, request] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe(EVENTS_URL);
-    expect(requestHeader(request, "x-relevan-integration")).toBe("widget/0.1.0");
+    expect(requestHeader(request, "x-relevan-integration")).toBe(`widget/${VERSION}`);
     expect(request?.keepalive).toBe(true);
     expect(requestJson(request)).toMatchObject({
       events: [

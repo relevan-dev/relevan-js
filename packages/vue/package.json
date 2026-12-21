@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/vue",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Relevan search for Vue 3: a composable and components that report each click, through your server or with a publishable key",
   "keywords": [
     "relevan",

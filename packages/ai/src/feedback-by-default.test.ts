@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { createRelevanAI } from "./index.js";
 import { API, fakeRelevanApi, scriptedModel, text, toolCall } from "./test-fixtures.js";
+import { VERSION } from "./version.js";
 
 function relevanFor(api: ReturnType<typeof fakeRelevanApi>) {
   return createRelevanAI({
@@ -77,7 +78,7 @@ describe("feedback by default", () => {
       },
     ]);
     for (const call of api.calls) {
-      expect(call.headers["x-relevan-integration"]).toBe("ai/0.0.0");
+      expect(call.headers["x-relevan-integration"]).toBe(`ai/${VERSION}`);
       expect(call.headers["x-api-key"]).toBe("relevan_read_secret");
     }
   });

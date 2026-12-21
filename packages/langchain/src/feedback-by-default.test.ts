@@ -21,6 +21,7 @@ import {
   connection,
   fakeRelevanApi,
 } from "./test-fixtures.js";
+import { VERSION } from "./version.js";
 
 const ANSWER =
   "Rotate the key at https://docs.example.test/keys/rotate. Billing has its own page [doc-3].";
@@ -91,7 +92,7 @@ describe("feedback by default", () => {
       },
     ]);
     for (const call of api.calls) {
-      expect(call.headers["x-relevan-integration"]).toBe("langchain-js/0.0.0");
+      expect(call.headers["x-relevan-integration"]).toBe(`langchain-js/${VERSION}`);
       expect(call.headers["x-api-key"]).toBe("relevan_read_secret");
     }
   });
