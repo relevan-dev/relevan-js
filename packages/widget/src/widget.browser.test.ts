@@ -12,6 +12,7 @@ import {
   searchHit,
   searchResponse,
 } from "./test-fixtures.js";
+import { VERSION } from "./version.js";
 import { type RelevanWidget, init } from "./widget.js";
 
 const HITS = [
@@ -83,7 +84,7 @@ describe("the widget", () => {
         sessionId: "session-1",
       },
     ]);
-    expect(requestHeader(clicks[0]?.[1], "x-relevan-integration")).toBe("widget/0.1.0");
+    expect(requestHeader(clicks[0]?.[1], "x-relevan-integration")).toBe(`widget/${VERSION}`);
   });
 
   it("labels each search with the widget and searches in search mode", async () => {
@@ -95,7 +96,7 @@ describe("the widget", () => {
 
     const [search] = callsTo(fetchMock, SEARCH_URL);
     expect(requestJson(search?.[1])).toEqual({ query: "keys", size: 5, mode: "search" });
-    expect(requestHeader(search?.[1], "x-relevan-integration")).toBe("widget/0.1.0");
+    expect(requestHeader(search?.[1], "x-relevan-integration")).toBe(`widget/${VERSION}`);
     expect(requestHeader(search?.[1], "x-api-key")).toBe("relevan_pub_test");
   });
 
