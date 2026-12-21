@@ -14,7 +14,7 @@ Paste this before `</body>`:
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@relevan-dev/widget@0.1/dist/relevan-widget.js"
+  src="https://cdn.jsdelivr.net/npm/@relevan-dev/widget@0.2/dist/relevan-widget.js"
   data-relevan-key="relevan_pub_..."
   data-relevan-org="acme"
   data-relevan-index="docs"
@@ -62,7 +62,7 @@ The script reads `document.currentScript`, so it must load from a `<script src>`
 A script tag without the data attributes starts nothing and puts `RelevanWidget.init` on `window`, for a page that sets the options in code:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@relevan-dev/widget@0.1/dist/relevan-widget.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@relevan-dev/widget@0.2/dist/relevan-widget.js"></script>
 <script>
   RelevanWidget.init({
     publishableKey: "relevan_pub_...",
