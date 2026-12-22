@@ -1,5 +1,12 @@
 # @relevan-dev/client
 
+## 0.3.0
+
+### Minor Changes
+
+- 784bb70: Add `filterValues` to the browser client for the public filter-values route, and `query` to the filter-values request of both clients, so facet counts narrow with the search query.
+- 784bb70: Send feedback to `POST /v1/{org}/indexes/{index}/feedback`. `FEEDBACK_API_VERSION` is now `v1`. The API keeps `/v1-beta` as an alias, so older versions keep working.
+
 ## 0.2.0
 
 ### Minor Changes

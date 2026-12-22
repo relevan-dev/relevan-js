@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/instantsearch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Relevan search client for Algolia InstantSearch, with click and conversion feedback wired by default",
   "keywords": [
     "algolia",

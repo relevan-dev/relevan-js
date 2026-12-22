@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/ai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Relevan search tools for the Vercel AI SDK and Mastra, with feedback on the results that an agent cites and a one-line conversion",
   "keywords": [
     "agents",
