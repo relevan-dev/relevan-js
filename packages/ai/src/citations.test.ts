@@ -100,4 +100,65 @@ describe("the cited results of an answer", () => {
     };
     expect(citedResults(result)).toEqual([]);
   });
+
+  describe("with numeric ids", () => {
+    // Ranked with the ids 3, 1, 2: the 1st result is id 3, not id 1.
+    const ranked = (rankedIds: string[]) => ({
+      index: "docs",
+      queryId: "q-1",
+      totalHits: rankedIds.length,
+      results: rankedIds.map((id, position) => ({ id, position, document: {} })),
+    });
+    const citedIds = (answer: string, rankedIds: string[]) =>
+      citedResults({
+        text: answer,
+        steps: [{ toolResults: [{ output: ranked(rankedIds) }] }, { text: answer }],
+      }).map((hit) => hit.id);
+
+    it("does not take a footnote number for the result with that id", () => {
+      expect(citedIds("Velvet is used [1].", ["3", "1", "2"])).toEqual([]);
+      expect(citedIds("Velvet is used [1, 2].", ["3", "1", "2"])).toEqual([]);
+    });
+
+    it("finds a numeric id that is also its rank", () => {
+      expect(citedIds("Velvet is used [2].", ["1", "2", "3"])).toEqual(["2"]);
+    });
+
+    it("finds a numeric id past the number of results", () => {
+      expect(citedIds("See [17].", ["3", "1", "17"])).toEqual(["17"]);
+    });
+  });
+
+  it("finds an id in brackets as a whole token only", () => {
+    expect(ids("Use [a, c].")).toEqual(["a", "c"]);
+    expect(ids("Use [a; c].")).toEqual(["a", "c"]);
+    expect(ids("Use [a-old] or [xa].")).toEqual([]);
+    expect(ids("Read [c](https://elsewhere.example.test/c).")).toEqual([]);
+  });
+
+  it("finds a URL only when it is absolute, with a host", () => {
+    const relative = {
+      index: "docs",
+      queryId: "q-1",
+      totalHits: 3,
+      results: [
+        { id: "p", position: 0, url: "/pricing", document: {} },
+        { id: "r", position: 1, url: "/", document: {} },
+        { id: "s", position: 2, url: "a", document: {} },
+      ],
+    };
+    const answer = "See https://other.example.test/pricing for a plan, and /pricing.";
+    const result = {
+      text: answer,
+      steps: [
+        { toolResults: [{ output: relative }] },
+        { text: answer, sources: [{ type: "source", url: "/pricing" }] },
+      ],
+    };
+    expect(citedResults(result)).toEqual([]);
+  });
+
+  it("does not find a URL inside another link", () => {
+    expect(ids("See https://other.example.test/?next=https://docs.example.test/a")).toEqual([]);
+  });
 });
