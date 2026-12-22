@@ -1,9 +1,7 @@
 // InstantSearch.js, headless in Node, against the adapter in server mode, with
 // the server handler in between and a fake Relevan API behind it.
 
-import instantsearch from "instantsearch.js";
-import { connectHits } from "instantsearch.js/es/connectors";
-import { configure } from "instantsearch.js/es/widgets";
+import { configure, connectHits, instantsearch } from "instantsearch.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createRelevanInstantSearch } from "./instantsearch.js";
