@@ -83,7 +83,7 @@ describe("server helpers in the App Router", () => {
       reportConversion({ objectId: "sku-2", label: "purchase" }, { client: client(api.fetch) }),
     ).resolves.toBe(true);
 
-    expect(api.calls[0]?.url).toBe("https://api.example.test/v1-beta/acme/indexes/shop/feedback");
+    expect(api.calls[0]?.url).toBe("https://api.example.test/v1/acme/indexes/shop/feedback");
     expect(api.calls[0]?.body).toEqual({
       actionName: "conversion",
       label: "purchase",

@@ -36,7 +36,7 @@ export interface SearchJudgmentResult {
   position?: number;
 }
 
-/** The body of `POST /v1-beta/{orgSlug}/indexes/{indexName}/feedback`. */
+/** The body of `POST /v1/{orgSlug}/indexes/{indexName}/feedback`. */
 export interface FeedbackEvent {
   actionName: FeedbackAction;
   /** Defaults to `production` on the API. */

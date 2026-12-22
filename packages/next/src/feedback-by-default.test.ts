@@ -68,7 +68,7 @@ describe("feedback by default", () => {
 
     expect(reported).toBe(true);
     const feedback = api.calls.filter((call) =>
-      call.url.endsWith("/v1-beta/acme/indexes/shop/feedback"),
+      call.url.endsWith("/v1/acme/indexes/shop/feedback"),
     );
     expect(feedback.map((call) => call.body)).toEqual([
       { actionName: "click", queryId: "q-42", objectId: "sku-2", position: 1, sessionId: "s-42" },

@@ -60,7 +60,7 @@ That is all the feedback code. `generateText` and `ToolLoopAgent` take the same 
 
 ## How feedback works
 
-Each step sends a different feedback event to `POST /v1-beta/{org}/indexes/{index}/feedback`, with the `X-Relevan-Integration: ai/<version>` header:
+Each step sends a different feedback event to `POST /v1/{org}/indexes/{index}/feedback`, with the `X-Relevan-Integration: ai/<version>` header:
 
 | What happens                                               | Who sends it                                                  | Event                                     |
 | ---------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------- |

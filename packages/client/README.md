@@ -160,9 +160,9 @@ Feedback is a required part of each Relevan integration: send a click for each p
 | Method                         | Route                                              |
 | ------------------------------ | -------------------------------------------------- |
 | `search(index, request)`       | `POST /v1/{orgSlug}/indexes/{index}/search`        |
-| `click(index, event)`          | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
-| `conversion(index, event)`     | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
-| `feedback(index, event)`       | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
+| `click(index, event)`          | `POST /v1/{orgSlug}/indexes/{index}/feedback`      |
+| `conversion(index, event)`     | `POST /v1/{orgSlug}/indexes/{index}/feedback`      |
+| `feedback(index, event)`       | `POST /v1/{orgSlug}/indexes/{index}/feedback`      |
 | `events(index, events)`        | `POST /v1/{orgSlug}/indexes/{index}/events`        |
 | `filterValues(index, request)` | `POST /v1/{orgSlug}/indexes/{index}/filter-values` |
 
@@ -172,8 +172,6 @@ Feedback is a required part of each Relevan integration: send a click for each p
 - An error response rejects with a `RelevanError` that has `status` and `retryAfterSeconds`.
 - Each request sends `X-Relevan-Integration: js-server/<version>`. A library on top of the client names itself with the `integration` option.
 - `apiBaseUrl` defaults to `https://api.relevan.dev`. `fetch` replaces the global `fetch`.
-
-The feedback route is under `/v1-beta` while the other routes are under `/v1`. The client builds its URL from one constant, `FEEDBACK_API_VERSION`, so a move of the route to `/v1` changes one line.
 
 ### It stays out of the page
 

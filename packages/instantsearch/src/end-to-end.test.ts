@@ -71,7 +71,7 @@ describe("InstantSearch.js through the server handler", () => {
     }
     await settle();
 
-    expect(FEEDBACK_URL).toBe("https://api.example.test/v1-beta/acme/indexes/products/feedback");
+    expect(FEEDBACK_URL).toBe("https://api.example.test/v1/acme/indexes/products/feedback");
     expect(feedbackBodies(api)).toEqual([
       {
         actionName: "click",
