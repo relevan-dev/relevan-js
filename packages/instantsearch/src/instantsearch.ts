@@ -34,6 +34,13 @@ export type RelevanInstantSearchOptions = (
 ) & {
   /** Gets each warning, such as an InstantSearch parameter that Relevan cannot apply. Defaults to `console.warn`. */
   onWarning?: (message: string) => void;
+  /**
+   * With a publishable key: while the reader types, the milliseconds that a
+   * search waits after its results before it asks for facet counts. A newer
+   * search in that time skips the call. Defaults to 150. Set 0 to ask on
+   * every search. In server mode, set it on the handler instead.
+   */
+  facetDebounceMs?: number;
 };
 
 /** A conversion to report, such as a purchase, a signup, or a download. */
@@ -103,14 +110,14 @@ function transportOf(options: RelevanInstantSearchOptions, warn: (message: strin
     return endpointTransport(options);
   }
   if ("client" in options) {
-    return clientTransport(options.client, warn);
+    return clientTransport(options.client, warn, options.facetDebounceMs);
   }
   const client = createRelevanClient({
     integration: INTEGRATION_HEADER_VALUE,
     collect: true,
     ...options,
   });
-  return clientTransport(client, warn);
+  return clientTransport(client, warn, options.facetDebounceMs);
 }
 
 function initialIndexName(options: RelevanInstantSearchOptions): string | undefined {
@@ -127,10 +134,9 @@ function initialIndexName(options: RelevanInstantSearchOptions): string | undefi
  * with the queryId of their search, with no other code.
  *
  * With `endpoint`, search and feedback go through the server handler of
- * `@relevan-dev/instantsearch/server`, which uses a secret key: facets work,
- * and feedback is stored as production feedback. With a publishable key, the
- * browser calls Relevan itself, facets have no counts, and feedback is stored
- * at the low tier.
+ * `@relevan-dev/instantsearch/server`, which uses a secret key, and feedback
+ * is stored as production feedback. With a publishable key, the browser calls
+ * the public routes of Relevan itself, and feedback is stored at the low tier.
  */
 export function createRelevanInstantSearch(
   options: RelevanInstantSearchOptions,

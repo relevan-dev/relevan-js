@@ -1,9 +1,8 @@
 /**
- * The version path of the feedback route. Feedback is under `/v1-beta` while
- * the rest of the API is under `/v1`. Every feedback request of the server
+ * The version path of the feedback route. Every feedback request of the server
  * client builds its URL from this one constant.
  */
-export const FEEDBACK_API_VERSION = "v1-beta";
+export const FEEDBACK_API_VERSION = "v1";
 
 /** The version path of the search, events, and filter-values routes. */
 export const API_VERSION = "v1";

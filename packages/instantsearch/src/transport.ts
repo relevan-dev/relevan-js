@@ -7,7 +7,14 @@ import type { AlgoliaFacetSearchResult, AlgoliaResult } from "./algolia-response
 import type { EndpointOptions } from "./instantsearch.js";
 
 import { readQueries } from "./algolia-request.js";
-import { type MultiSearchAnswer, type SearchBackend, answerQueries } from "./backend.js";
+import {
+  type FilterValues,
+  type FilterValuesQuery,
+  type MultiSearchAnswer,
+  type SearchBackend,
+  answerQueries,
+  createValuesDebounce,
+} from "./backend.js";
 import { type WireFeedbackEvent, endpointSink, publicSink } from "./feedback.js";
 import { INTEGRATION_HEADER_VALUE } from "./integration.js";
 
@@ -104,17 +111,31 @@ export function endpointTransport(options: EndpointOptions) {
 }
 
 /** Answers InstantSearch in the browser, with a publishable key. */
-export function clientTransport(client: RelevanClient, warn: (message: string) => void) {
+export function clientTransport(
+  client: RelevanClient,
+  warn: (message: string) => void,
+  facetDebounceMs?: number,
+) {
+  const otherIndex = (indexName: string) => {
+    if (indexName === client.location.indexName) {
+      return false;
+    }
+    warn(`The publishable key searches the index ${client.location.indexName}, not ${indexName}.`);
+    return true;
+  };
+  const noValues: FilterValues = { count: 0, fields: {}, ranges: {} };
   const backend: SearchBackend = {
-    search: async (indexName, request) => {
-      if (indexName !== client.location.indexName) {
-        warn(
-          `The publishable key searches the index ${client.location.indexName}, not ${indexName}.`,
-        );
-        return undefined;
-      }
-      return client.search(request);
-    },
+    search: async (indexName, request) =>
+      otherIndex(indexName) ? undefined : client.search(request),
+    ...(client.filterValues === undefined
+      ? {}
+      : {
+          filterValues: async (indexName: string, request: FilterValuesQuery) =>
+            otherIndex(indexName) || client.filterValues === undefined
+              ? noValues
+              : client.filterValues(request),
+        }),
+    debounce: createValuesDebounce(facetDebounceMs),
     warn,
   };
   return {

@@ -177,7 +177,7 @@ The options of `createRelevanAskClient` are those of `createRelevanClient`, plus
 | `theme`      | none    | The `--relevan-*` custom properties. See [Branding](#branding).         |
 | `className`  | none    | Adds a class to the root.                                               |
 
-`useRelevanAsk({ client })` gives the same conversation with no markup: `entries`, `isAnswering`, `ask`, `stop`, `reset`, `rate`, `canRate`, and `trackClick`. `<AskAnswer turn={...} />` renders the Markdown of one answer, and `parseAnswerMarkdown` parses it into a tree with no HTML.
+`useRelevanAsk({ client })` gives the same conversation with no markup: `entries`, `isAnswering`, `ask`, `stop`, `reset`, `rate`, `canRate`, and `trackClick`. `<AskAnswer turn={...} />` renders the Markdown of one answer, and `parseAnswerMarkdown` parses it into a tree with no HTML. Pass `onResultClick={trackClick}` to send a click when the reader opens a cited page, and `citationLabel` to change the accessible name of a citation marker, which defaults to the `citation` label of `DEFAULT_ASK_AI_LABELS`.
 
 ### The InstantSearch Chat widget and AI SDK useChat
 

@@ -104,7 +104,7 @@ describe(defineRelevanHandler, () => {
     );
 
     expect(response.status).toBe(202);
-    expect(api.calls[0]?.url).toBe(`${API}/v1-beta/acme/indexes/shop/feedback`);
+    expect(api.calls[0]?.url).toBe(`${API}/v1/acme/indexes/shop/feedback`);
     expect(api.calls[0]?.body).toEqual({
       actionName: "click",
       queryId: "q-1",

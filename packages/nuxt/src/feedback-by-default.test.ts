@@ -80,7 +80,7 @@ describe("feedback by default", () => {
 
     await expect(checkout.json()).resolves.toEqual({ reported: true });
     const feedback = api.calls.filter((call) =>
-      call.url.endsWith("/v1-beta/acme/indexes/shop/feedback"),
+      call.url.endsWith("/v1/acme/indexes/shop/feedback"),
     );
     expect(feedback.map((call) => call.body)).toEqual([
       {

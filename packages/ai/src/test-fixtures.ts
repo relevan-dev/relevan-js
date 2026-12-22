@@ -6,7 +6,7 @@ type LanguageModelV4GenerateResult = Awaited<ReturnType<MockLanguageModelV4["doG
 type LanguageModelV4Content = LanguageModelV4GenerateResult["content"][number];
 
 export const API = "https://api.example.test";
-export const FEEDBACK_URL = `${API}/v1-beta/acme/indexes/docs/feedback`;
+export const FEEDBACK_URL = `${API}/v1/acme/indexes/docs/feedback`;
 export const SEARCH_URL = `${API}/v1/acme/indexes/docs/search`;
 
 /** A search hit with the fields the API always sends. */

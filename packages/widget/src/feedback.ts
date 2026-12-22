@@ -8,12 +8,6 @@ import { VERSION } from "./version.js";
 /** The `X-Relevan-Integration` label of every request of the widget. */
 export const INTEGRATION = `widget/${VERSION}`;
 
-/**
- * Whether the public events route accepts a `conversion` with a label. It does
- * not yet: that is API change A1. Until then `reportConversion` sends nothing.
- */
-export const CONVERSION_EVENTS_LIVE = false;
-
 /** The route of behavior events, under the public routes of the index. */
 const EVENTS_PATH = "/events";
 
@@ -99,9 +93,9 @@ export function lastPick(location: PublicIndexLocation, now: number): PickedResu
 }
 
 /**
- * The UBI event of a conversion, in the shape that API change A1 adds to the
- * events route: `action_name: "conversion"` and `event_attributes.relevan.label`.
- * Undefined with no session, no picked result, or a bad label.
+ * The UBI event of a conversion for the events route: `action_name:
+ * "conversion"` and `event_attributes.relevan.label`. Undefined with no
+ * session, no picked result, or a bad label.
  */
 export function conversionEvent(
   location: PublicIndexLocation,
@@ -142,11 +136,7 @@ export interface ConversionTarget {
   location: PublicIndexLocation;
   publishableKey: string;
   fetch: typeof fetch;
-  /** Whether the events route takes conversions. Defaults to `CONVERSION_EVENTS_LIVE`. */
-  live?: boolean;
 }
-
-let warned = false;
 
 /**
  * Sends one conversion to the events route, by a keepalive `fetch` that sets
@@ -157,15 +147,6 @@ export async function sendConversion(
   target: ConversionTarget,
   conversion: Conversion,
 ): Promise<boolean> {
-  if (!(target.live ?? CONVERSION_EVENTS_LIVE)) {
-    if (!warned) {
-      warned = true;
-      console.info(
-        "Relevan: conversions are not sent yet. A later version of the widget sends them with no change to this page.",
-      );
-    }
-    return false;
-  }
   const event = conversionEvent(target.location, conversion, Date.now());
   if (event === undefined) {
     return false;

@@ -154,7 +154,13 @@ Or mark the form or the button, and the widget reports it on submit or click:
 
 The widget ties the conversion to the result that the reader last picked in the tab, in the last 30 minutes. Pass `objectId` to name another result.
 
-**This version sends no conversions yet.** The public events route of the Relevan API does not take a `conversion` today. `reportConversion` resolves `false` and logs one notice. A later version of the widget sends them, and the pages that call it now need no change.
+The widget posts the conversion to `POST /v1/public/{org}/indexes/{index}/events` as a `conversion` event with the label, by a keepalive `fetch`. `reportConversion` resolves `true` when Relevan accepts it. It resolves `false`, and sends nothing, when the tab has no search session or no picked result and you pass no `objectId`, or when the label is empty or longer than 200 characters. Add `value` and `currency` to record the worth of the conversion:
+
+```js
+RelevanWidget.reportConversion({ label: "purchase", value: 49, currency: "USD" });
+```
+
+Like clicks, a conversion from a publishable key is stored at the low tier.
 
 ## Content security policy
 

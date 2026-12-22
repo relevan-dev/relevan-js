@@ -10,11 +10,11 @@ Feedback is on by default. Every hit carries the `queryId` of its Relevan search
 npm install @relevan-dev/instantsearch
 ```
 
-The package has no Algolia dependency. Keep the InstantSearch flavor that you use: `instantsearch.js`, `react-instantsearch`, or `vue-instantsearch`.
+The package has no Algolia dependency. Keep the InstantSearch flavor that you use: `instantsearch.js` 4 or 5, `react-instantsearch` 7 or 8, or `vue-instantsearch`.
 
 ## Quickstart: server mode
 
-Server mode is the recommended setup. The browser calls one route of your app, and the route calls Relevan with a secret API key. Relevan then stores the clicks and conversions as `production` feedback, the signal that its learning loop trains on, and facets get their counts.
+Server mode is the recommended setup. The browser calls one route of your app, and the route calls Relevan with a secret API key. Relevan then stores the clicks and conversions as `production` feedback, the signal that its learning loop trains on.
 
 1. Create the handler, and serve it from a route. In a Next.js App Router app, `lib/relevan.ts`:
 
@@ -83,13 +83,19 @@ Server mode is the recommended setup. The browser calls one route of your app, a
 The same two values go to the other flavors:
 
 ```ts
-import instantsearch from "instantsearch.js";
-import { hits, searchBox } from "instantsearch.js/es/widgets";
+import { hits, instantsearch, searchBox } from "instantsearch.js";
 
 const { searchClient, insights } = createRelevanInstantSearch({ endpoint: "/api/relevan" });
 const search = instantsearch({ indexName: "products", searchClient, insights });
 search.addWidgets([searchBox({ container: "#searchbox" }), hits({ container: "#hits" })]);
 search.start();
+```
+
+InstantSearch.js 5 exports `instantsearch` and every widget by name from `instantsearch.js`. With InstantSearch.js 4, import the default export instead, and the widgets from `instantsearch.js/es/widgets`:
+
+```ts
+import instantsearch from "instantsearch.js";
+import { hits, searchBox } from "instantsearch.js/es/widgets";
 ```
 
 ```vue
@@ -112,13 +118,12 @@ const { searchClient, insights, reportConversion } = createRelevanInstantSearch(
 });
 ```
 
-Browser mode has three limits that come from the publishable key:
+Browser mode has two limits that come from the publishable key:
 
 - Relevan stores the feedback with `source: public` at the low tier. It stays out of the analytics and the learning loop until it is vetted.
 - A publishable key cannot send a `conversion`. The adapter sends a conversion as a `purchase` event of the behavior collector instead, and an add-to-cart as an `add_to_cart` event.
-- The filter-values route needs a secret key, so facets have no counts, and a refinement list shows no values.
 
-It also searches one index: the index of the key.
+It also searches one index: the index of the key. Facet counts come from the public filter-values route with the same key, as in server mode (see [Facet counts](#facet-counts)).
 
 ## How feedback works
 
@@ -172,6 +177,7 @@ In server mode the handler sets two first-party, `HttpOnly` cookies for 30 minut
 | `cookies`            | Defaults to `true`. See [Cookies](#cookies).                                                                                                                                                                                                                      |
 | `browserConversions` | Defaults to `true`. A browser can forge the conversions that InstantSearch reports. Set it to `false` when you report each conversion with `reportConversion` from your server. Clicks are still sent: Relevan checks that each clicked hit came from the search. |
 | `onWarning`          | Gets each warning. Defaults to `console.warn`.                                                                                                                                                                                                                    |
+| `facetDebounceMs`    | Defaults to `150`. While a visitor types, a search waits this long after its results before it asks for facet counts, and skips the call if a newer search of the session came. Set `0` to ask on every search. See [Facet counts](#facet-counts).                |
 | `fetch`              | The fetch function. Defaults to the global `fetch`.                                                                                                                                                                                                               |
 
 The handler uses `createRelevanServerClient` from `@relevan-dev/client/server`. It throws when it loads in a browser bundle, so the key cannot reach the page.
@@ -192,7 +198,11 @@ Highlights mark the words of each field that matched the query.
 
 These parameters have no Relevan form. The adapter leaves them out of the search and warns once: a negated filter (`-brand:Acme`), an OR across attributes, `!=`, the `filters` string, and `tagFilters`.
 
-Facet counts come from the filter-values route. They count the documents that match the filters, not the query, so they can be higher than the hits of a query. A value list obeys the filters on the other attributes and ignores the filters on its own attribute, which is the behavior of a disjunctive facet.
+### Facet counts
+
+Facet counts come from the filter-values route. The adapter sends it the query and the filters of the search, so the counts cover the same documents as the hits, and they narrow as the reader types. An empty query is left out, and the counts then cover the whole index. A value list obeys the filters on the other attributes and ignores the filters on its own attribute, which is the behavior of a disjunctive facet.
+
+The adapter asks for the counts after the search has answered, never at the same time, so the filter-values call reuses the work of the search. While the reader types, it debounces the call: a search that starts within 150 ms of the one before it waits 150 ms after its results, and if a newer search started meanwhile, it shows the last counts instead of asking again. A search after a pause waits for nothing. Change the delay with `facetDebounceMs`, on the handler in server mode and on `createRelevanInstantSearch` in browser mode, or set it to `0` to ask on every search.
 
 ## Migrating from Algolia
 

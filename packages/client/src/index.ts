@@ -37,5 +37,11 @@ export type {
   TermFilter,
   TermsFilter,
 } from "./types.js";
+export type {
+  FieldFilterValues,
+  FieldRangeValues,
+  FilterValuesRequest,
+  FilterValuesResult,
+} from "./server-types.js";
 export { publicIndexUrl, type PublicIndexLocation } from "./urls.js";
 export { VERSION } from "./version.js";

@@ -5,13 +5,16 @@ import {
   API_BASE_URL,
   FEEDBACK_URL,
   FILTER_VALUES_URL,
+  SEARCH_URL,
   feedbackBodies,
   fakeRelevanApi,
 } from "./test-api.js";
 import { requestHeader, requestJson, requestUrl } from "./test-fixtures.js";
 import { VERSION } from "./version.js";
 
-function setup(options: { browserConversions?: boolean; cookies?: boolean } = {}) {
+function setup(
+  options: { browserConversions?: boolean; cookies?: boolean; facetDebounceMs?: number } = {},
+) {
   const api = fakeRelevanApi();
   const handler = createRelevanInstantSearchHandler({
     apiBaseUrl: API_BASE_URL,
@@ -56,6 +59,41 @@ describe(createRelevanInstantSearchHandler, () => {
       /^relevan_sid=session-new; Max-Age=1800; Path=\/; HttpOnly; SameSite=Lax; Secure$/,
     );
     expect(api.mock.calls.map(([input]) => requestUrl(input))).toContain(FILTER_VALUES_URL);
+  });
+
+  it("asks for facet counts with the query, after the search answered", async () => {
+    const { api, handler } = setup();
+    await handler(post(SEARCH));
+
+    const urls = api.mock.calls.map(([input]) => requestUrl(input));
+    expect(urls.indexOf(FILTER_VALUES_URL)).toBeGreaterThan(urls.indexOf(SEARCH_URL));
+    const values = api.mock.calls.find(([input]) => requestUrl(input) === FILTER_VALUES_URL);
+    expect(requestJson(values?.[1])).toEqual({ query: "shoe", fields: ["brand"], size: 10 });
+  });
+
+  it("skips the facet counts of a search of the session that a newer search replaced", async () => {
+    const { api, handler } = setup({ facetDebounceMs: 200 });
+    const typed = (query: string) => ({
+      ...SEARCH,
+      sessionId: "session-7",
+      requests: [{ indexName: "products", params: { query, hitsPerPage: 20, facets: ["brand"] } }],
+    });
+
+    await handler(post(typed("sh")));
+    const replaced = handler(post(typed("sho")));
+    const latest = handler(post(typed("shoe")));
+    const replacedBody: unknown = await (await replaced).json();
+    const latestBody: unknown = await (await latest).json();
+
+    const queries = api.mock.calls
+      .filter(([input]) => requestUrl(input) === FILTER_VALUES_URL)
+      .map(([, init]) => requestJson(init))
+      .map((body) =>
+        typeof body === "object" && body !== null && "query" in body ? body.query : "",
+      );
+    expect(queries).toEqual(["sh", "shoe"]);
+    expect(replacedBody).toMatchObject({ results: [{ facets: { brand: { Acme: 1 } } }] });
+    expect(latestBody).toMatchObject({ results: [{ facets: { brand: { Acme: 1 } } }] });
   });
 
   it("names the package in the integration header of every Relevan call", async () => {

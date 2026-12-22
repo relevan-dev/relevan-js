@@ -1,14 +1,14 @@
 // InstantSearch.js with its `hits` widget, in Chromium. A reader's click on a
 // hit sends feedback with no code from the developer.
 
-import instantsearch from "instantsearch.js";
-import { configure, hits } from "instantsearch.js/es/widgets";
+import { configure, hits, instantsearch, refinementList } from "instantsearch.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import { createRelevanInstantSearch } from "./instantsearch.js";
 import {
   PRODUCTS,
+  PRODUCT_VALUES,
   jsonResponse,
   requestHeader,
   requestJson,
@@ -122,5 +122,50 @@ describe("the hits widget of InstantSearch.js, with a publishable key", () => {
       position: 0,
     });
     expect(requestHeader(feedback?.[1], "x-relevan-integration")).toBe(`instantsearch/${VERSION}`);
+  });
+
+  it("shows facet counts from the public filter-values route, asked after the search", async () => {
+    const order: string[] = [];
+    const fetchMock = vi.fn<typeof fetch>(async (input) => {
+      const url = requestUrl(input);
+      order.push(url.slice(PUBLIC_BASE.length));
+      if (url.endsWith("/search")) {
+        return jsonResponse(searchResponse(PRODUCTS, { queryId: "q-pub" }));
+      }
+      return url.endsWith("/filter-values")
+        ? jsonResponse(PRODUCT_VALUES)
+        : jsonResponse({ message: "ok" });
+    });
+    const container = document.createElement("div");
+    document.body.append(container);
+    const { searchClient, insights } = createRelevanInstantSearch({
+      apiBaseUrl: "https://api.example.test",
+      orgSlug: "acme",
+      indexName: "products",
+      publishableKey: "relevan_pub_test",
+      fetch: fetchMock,
+    });
+    const search = instantsearch({ indexName: "products", searchClient, insights });
+    search.addWidgets([
+      configure({ query: "shoe" }),
+      refinementList({ container, attribute: "brand" }),
+    ]);
+    search.start();
+    unmount = () => {
+      search.dispose();
+      container.remove();
+    };
+
+    await expect.element(page.getByText("Zenith")).toBeVisible();
+
+    const values = fetchMock.mock.calls.find(
+      ([input]) => requestUrl(input) === `${PUBLIC_BASE}/filter-values`,
+    );
+    expect(requestHeader(values?.[1], "x-api-key")).toBe("relevan_pub_test");
+    expect(requestJson(values?.[1])).toMatchObject({ query: "shoe", fields: ["brand"] });
+    expect(order.filter((path) => path === "/search" || path === "/filter-values")).toEqual([
+      "/search",
+      "/filter-values",
+    ]);
   });
 });

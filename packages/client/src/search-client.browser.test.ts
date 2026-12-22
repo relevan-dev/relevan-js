@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QUEUE_KEY_PREFIX } from "./collector-queue.js";
-import { SESSION_STORAGE_KEY, createRelevanSearchClient } from "./search-client.js";
+import { RelevanError, SESSION_STORAGE_KEY, createRelevanSearchClient } from "./search-client.js";
 import { jsonResponse, requestJson, searchHit, searchResponse } from "./test-fixtures.js";
 
 const location = {
@@ -43,6 +43,40 @@ describe(createRelevanSearchClient, () => {
     });
     expect(Object.keys(localStorage).filter((key) => key.startsWith(QUEUE_KEY_PREFIX))).toEqual([]);
     expect(client).not.toHaveProperty("collector");
+  });
+});
+
+describe("the filter values of a search client", () => {
+  const values = {
+    count: 12,
+    fields: { brand: { values: [{ value: "Acme", count: 7 }], complete: true } },
+    ranges: {},
+  };
+
+  it("posts the request to the public filter-values route with the publishable key", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(values));
+    const client = createRelevanSearchClient({ ...location, fetch: fetchMock });
+
+    await expect(
+      client.filterValues?.({ query: "boots", fields: ["brand"], size: 5 }),
+    ).resolves.toEqual(values);
+
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe("https://api.example.test/v1/public/acme/indexes/docs/filter-values");
+    expect(init?.headers).toMatchObject({ "x-api-key": "relevan_pub_test" });
+    expect(requestJson(init)).toEqual({ query: "boots", fields: ["brand"], size: 5 });
+  });
+
+  it("rejects with a RelevanError on an error response", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ message: "Too many requests" }, { status: 429 }),
+    );
+    const client = createRelevanSearchClient({ ...location, fetch: fetchMock });
+
+    const error: unknown = await client.filterValues?.().catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(RelevanError);
+    expect(error).toMatchObject({ status: 429, message: "Too many requests" });
   });
 });
 

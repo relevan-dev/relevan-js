@@ -70,8 +70,8 @@ describe(createRelevanServerClient, () => {
     });
 
     const { url, body } = call(fetchMock, 0);
-    expect(FEEDBACK_API_VERSION).toBe("v1-beta");
-    expect(url).toBe("https://api.example.test/v1-beta/acme/indexes/docs/feedback");
+    expect(FEEDBACK_API_VERSION).toBe("v1");
+    expect(url).toBe("https://api.example.test/v1/acme/indexes/docs/feedback");
     expect(body).toEqual({ actionName: "search_judgment", queryId: "q-1", grade: 2 });
   });
 

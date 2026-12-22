@@ -14,11 +14,12 @@ npm install @relevan-dev/client
 
 The client calls only these routes of one index, under `{apiBaseUrl}/v1/public/{orgSlug}/indexes/{indexName}`:
 
-| Route            | Used by             |
-| ---------------- | ------------------- |
-| `POST /search`   | `client.search`     |
-| `POST /feedback` | `client.trackClick` |
-| `POST /events`   | the collector       |
+| Route                 | Used by               |
+| --------------------- | --------------------- |
+| `POST /search`        | `client.search`       |
+| `POST /filter-values` | `client.filterValues` |
+| `POST /feedback`      | `client.trackClick`   |
+| `POST /events`        | the collector         |
 
 ## The client
 
@@ -37,10 +38,11 @@ const client = createRelevanClient({
 
 - `client.search(request)` posts to `POST /v1/public/{orgSlug}/indexes/{indexName}/search`. The request is the Relevan search request: `query`, `size`, `from`, `filters`, and `mode`. An error response rejects with a `RelevanError` that has `status` (403 for a blocked origin, 402 for a used-up quota, 429 for a rate limit) and `retryAfterSeconds`.
 - `client.trackClick({ queryId, objectId, position })` posts a click to `POST .../feedback`. `position` is the 0-based index of the result in the response. It never rejects.
+- `client.filterValues({ query, fields, size, filters })` posts to `POST .../filter-values` and resolves to the values of each filterable field with their counts, such as the facet counts of a search UI. With `query`, the counts cover the documents that the same search returns. Leave out an empty query. Ask for the counts after the search response, not beside the search. The method is optional on the `RelevanClient` type, so call it as `client.filterValues?.(...)`.
 
 Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan-dev/react` does with `react/<version>`.
 
-`createRelevanSearchClient` takes the same options, without `collector` and `collect`, and returns a client with `search` and `trackClick` only. It does not load the collector, so a script-tag bundle that does not collect behavior events stays small. `@relevan-dev/widget` uses it.
+`createRelevanSearchClient` takes the same options, without `collector` and `collect`, and returns a client with `search`, `trackClick`, and `filterValues` only. It does not load the collector, so a script-tag bundle that does not collect behavior events stays small. `@relevan-dev/widget` uses it.
 
 ## The collector
 
@@ -160,9 +162,9 @@ Feedback is a required part of each Relevan integration: send a click for each p
 | Method                         | Route                                              |
 | ------------------------------ | -------------------------------------------------- |
 | `search(index, request)`       | `POST /v1/{orgSlug}/indexes/{index}/search`        |
-| `click(index, event)`          | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
-| `conversion(index, event)`     | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
-| `feedback(index, event)`       | `POST /v1-beta/{orgSlug}/indexes/{index}/feedback` |
+| `click(index, event)`          | `POST /v1/{orgSlug}/indexes/{index}/feedback`      |
+| `conversion(index, event)`     | `POST /v1/{orgSlug}/indexes/{index}/feedback`      |
+| `feedback(index, event)`       | `POST /v1/{orgSlug}/indexes/{index}/feedback`      |
 | `events(index, events)`        | `POST /v1/{orgSlug}/indexes/{index}/events`        |
 | `filterValues(index, request)` | `POST /v1/{orgSlug}/indexes/{index}/filter-values` |
 
@@ -172,8 +174,6 @@ Feedback is a required part of each Relevan integration: send a click for each p
 - An error response rejects with a `RelevanError` that has `status` and `retryAfterSeconds`.
 - Each request sends `X-Relevan-Integration: js-server/<version>`. A library on top of the client names itself with the `integration` option.
 - `apiBaseUrl` defaults to `https://api.relevan.dev`. `fetch` replaces the global `fetch`.
-
-The feedback route is under `/v1-beta` while the other routes are under `/v1`. The client builds its URL from one constant, `FEEDBACK_API_VERSION`, so a move of the route to `/v1` changes one line.
 
 ### It stays out of the page
 

@@ -11,6 +11,7 @@ import type {
 import type { SearchResponse } from "./types.js";
 
 import { RelevanError } from "./client.js";
+import { isFilterValuesResult } from "./search-client.js";
 import { BROWSER_IMPORT_MESSAGE, isBrowser } from "./server-guard.js";
 import {
   API_VERSION,
@@ -120,15 +121,6 @@ async function errorFrom(response: Response, route: string): Promise<RelevanErro
 function isBehaviorEventsResult(value: unknown): value is BehaviorEventsResult {
   return (
     isRecord(value) && typeof value["accepted"] === "number" && Array.isArray(value["rejected"])
-  );
-}
-
-function isFilterValuesResult(value: unknown): value is FilterValuesResult {
-  return (
-    isRecord(value) &&
-    typeof value["count"] === "number" &&
-    isRecord(value["fields"]) &&
-    isRecord(value["ranges"])
   );
 }
 

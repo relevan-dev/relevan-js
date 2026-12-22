@@ -5,7 +5,7 @@ import { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { AIMessage, type BaseMessage } from "@langchain/core/messages";
 
 export const API = "https://api.example.test";
-export const FEEDBACK_URL = `${API}/v1-beta/acme/indexes/docs/feedback`;
+export const FEEDBACK_URL = `${API}/v1/acme/indexes/docs/feedback`;
 export const SEARCH_URL = `${API}/v1/acme/indexes/docs/search`;
 
 /** A queryId in the format of the API: an AWS trace id, far longer than a UUID. */

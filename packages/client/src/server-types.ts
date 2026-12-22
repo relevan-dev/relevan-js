@@ -36,7 +36,7 @@ export interface SearchJudgmentResult {
   position?: number;
 }
 
-/** The body of `POST /v1-beta/{orgSlug}/indexes/{indexName}/feedback`. */
+/** The body of `POST /v1/{orgSlug}/indexes/{indexName}/feedback`. */
 export interface FeedbackEvent {
   actionName: FeedbackAction;
   /** Defaults to `production` on the API. */
@@ -117,6 +117,12 @@ export interface BehaviorEventsResult {
 
 /** The body of `POST /v1/{orgSlug}/indexes/{indexName}/filter-values`. */
 export interface FilterValuesRequest {
+  /**
+   * The search query text. The counts then cover the documents that a search
+   * with the same `query` and `filters` returns. Leave it out for the counts of
+   * the whole index: the route rejects an empty string.
+   */
+  query?: string;
   fields?: string[];
   size?: number;
   filters?: SearchFilter[];

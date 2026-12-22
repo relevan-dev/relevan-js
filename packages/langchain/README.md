@@ -78,7 +78,7 @@ The retriever also works on its own: `new RelevanRetriever({ index: "docs", k: 5
 
 ## How feedback works
 
-Each step sends a different feedback event to `POST /v1-beta/{org}/indexes/{index}/feedback`, with the `X-Relevan-Integration: langchain-js/<version>` header:
+Each step sends a different feedback event to `POST /v1/{org}/indexes/{index}/feedback`, with the `X-Relevan-Integration: langchain-js/<version>` header:
 
 | What happens                                   | Who sends it                                         | Event                                     |
 | ---------------------------------------------- | ---------------------------------------------------- | ----------------------------------------- |
