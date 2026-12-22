@@ -1,5 +1,14 @@
 # @relevan-dev/langchain
 
+## 0.1.1
+
+### Patch Changes
+
+- 859cd06: Send feedback to `POST /v1/{org}/indexes/{index}/feedback`. `FEEDBACK_API_VERSION` is now `v1`. The API keeps `/v1-beta` as an alias, so older versions keep working.
+- Updated dependencies [859cd06]
+- Updated dependencies [859cd06]
+  - @relevan-dev/client@0.3.0
+
 ## 0.1.0
 
 ### Minor Changes

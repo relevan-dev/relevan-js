@@ -1,5 +1,13 @@
 # @relevan-dev/vue
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [859cd06]
+- Updated dependencies [859cd06]
+  - @relevan-dev/client@0.3.0
+
 ## 0.1.0
 
 ### Minor Changes

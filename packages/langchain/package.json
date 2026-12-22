@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/langchain",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Relevan retriever and search tool for LangChain JS and LangGraph, with feedback on the documents that an answer cites and a one-line conversion",
   "keywords": [
     "agents",

@@ -1,5 +1,14 @@
 # @relevan-dev/widget
 
+## 0.2.2
+
+### Patch Changes
+
+- 859cd06: Send conversions. `reportConversion` and `data-relevan-conversion` now post a `conversion` event to the public events route, tied to the result that the reader last picked, and resolve `true` when Relevan accepts it.
+- Updated dependencies [859cd06]
+- Updated dependencies [859cd06]
+  - @relevan-dev/client@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @relevan-dev/react
 
+## 0.2.1
+
+### Patch Changes
+
+- 859cd06: Make `onResultClick` and `citationLabel` of `<AskAnswer>` optional. `citationLabel` defaults to the `citation` label of `DEFAULT_ASK_AI_LABELS`. Pass `onResultClick={trackClick}` to send click feedback.
+- Updated dependencies [859cd06]
+- Updated dependencies [859cd06]
+  - @relevan-dev/client@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
