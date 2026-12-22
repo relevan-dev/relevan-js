@@ -71,7 +71,7 @@ Each step sends a different feedback event to `POST /v1/{org}/indexes/{index}/fe
 
 An `llm_judgment` and a `search_judgment` are an agent's guesses, so Relevan weighs them less than a click of a person. A conversion is the strongest signal. Send it.
 
-**Citations.** The search tool tells the model to cite each result that it uses: to link its `url`, or to write its id in brackets, such as `[doc-12]`. A result counts as cited when the answer holds its URL, its id in brackets, or a source part with its URL. A result that several searches returned counts once, for the last of them. To find the cited results yourself, call `citedResults(result)`.
+**Citations.** The search tool tells the model to cite each result that it uses: to link its `url`, or to write its id in brackets, such as `[doc-12]`. A result counts as cited when the answer holds its URL, its id as a whole token in brackets, such as `[doc-12]` or `[doc-12, doc-14]`, or a source part with its URL. Only an absolute URL with a host counts, so a relative link such as `/pricing` never does. With numeric ids, `[2]` cites the id `2` only when the second result has the id `2` too: otherwise the model may have numbered its sources, and `[2]` cites nothing. A result that several searches returned counts once, for the last of them. To find the cited results yourself, call `citedResults(result)`.
 
 **The queryId.** Each output of `relevanSearch` is `{ index, queryId, totalHits, results: [{ id, position, url?, title?, document, highlights? }] }`. The model sees the queryId, and so does your UI: it is in the tool part of each UI message.
 
