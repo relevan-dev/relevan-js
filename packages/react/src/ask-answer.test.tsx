@@ -18,7 +18,7 @@ function stayOnPage(event: MouseEvent) {
   event.preventDefault();
 }
 
-describe("AskAnswer", () => {
+describe(AskAnswer, () => {
   it("renders an answer from the turn alone, with the default citation label", async () => {
     const screen = await render(<AskAnswer turn={turn} />);
 
