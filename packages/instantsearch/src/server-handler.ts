@@ -4,6 +4,7 @@ import {
   createRelevanServerClient,
 } from "@relevan-dev/client/server";
 
+import { DEFAULT_FACET_DEBOUNCE_MS, type ValuesDebounce, createValuesDebounce } from "./backend.js";
 import { INTEGRATION_HEADER_VALUE } from "./integration.js";
 import { type CookieSource, reportServerConversion } from "./server-conversion.js";
 import { type RouteContext, feedbackRoute, json, searchRoute } from "./server-routes.js";
@@ -33,6 +34,12 @@ export interface RelevanInstantSearchHandlerOptions extends Omit<
    * `reportConversion` from your server when the conversion happens there.
    */
   browserConversions?: boolean;
+  /**
+   * While a visitor types, the milliseconds that a search waits after its
+   * results before it asks for facet counts. A newer search of the session
+   * in that time skips the call. Defaults to 150. Set 0 to ask on every search.
+   */
+  facetDebounceMs?: number;
   /** Gets each warning, such as a feedback call that failed. Defaults to `console.warn`. */
   onWarning?: (message: string) => void;
 }
@@ -61,6 +68,26 @@ export interface RelevanInstantSearchHandler {
    * Resolves to true when Relevan took it. It never rejects.
    */
   reportConversion(from: CookieSource, event: ServerConversionInput): Promise<boolean>;
+}
+
+const MAX_DEBOUNCED_SESSIONS = 1000;
+
+/** The facet debounce of each session, for the most recent sessions that this server instance saw. */
+function sessionDebounces(delayMs: number) {
+  const sessions = new Map<string, ValuesDebounce>();
+  return (sessionId: string | undefined): ValuesDebounce | undefined => {
+    if (sessionId === undefined || delayMs <= 0) {
+      return undefined;
+    }
+    const debounce = sessions.get(sessionId) ?? createValuesDebounce(delayMs);
+    sessions.delete(sessionId);
+    sessions.set(sessionId, debounce);
+    const [oldest] = sessions.keys();
+    if (sessions.size > MAX_DEBOUNCED_SESSIONS && oldest !== undefined) {
+      sessions.delete(oldest);
+    }
+    return debounce;
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -97,6 +124,7 @@ export function createRelevanInstantSearchHandler(
     cookies: options.cookies ?? true,
     browserConversions: options.browserConversions ?? true,
     customerId: options.customerId,
+    debounceFor: sessionDebounces(options.facetDebounceMs ?? DEFAULT_FACET_DEBOUNCE_MS),
     warn: (message) => {
       (options.onWarning ?? console.warn)(`[relevan/instantsearch] ${message}`);
     },

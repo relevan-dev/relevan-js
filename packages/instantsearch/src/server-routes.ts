@@ -1,7 +1,7 @@
 import { type RelevanServerClient, RelevanError } from "@relevan-dev/client/server";
 
 import { readQueries } from "./algolia-request.js";
-import { type SearchBackend, answerQueries } from "./backend.js";
+import { type SearchBackend, type ValuesDebounce, answerQueries } from "./backend.js";
 import {
   CLICKS_COOKIE,
   SESSION_COOKIE,
@@ -20,6 +20,8 @@ export interface RouteContext {
   cookies: boolean;
   browserConversions: boolean;
   customerId: ((request: Request) => string | undefined | Promise<string | undefined>) | undefined;
+  /** The debounce of the facet counts of a session. */
+  debounceFor(sessionId: string | undefined): ValuesDebounce | undefined;
   warn(message: string): void;
 }
 
@@ -86,11 +88,13 @@ export async function searchRoute(
   }
   const { ids } = await idsOf(context, request, body);
   const { client } = context;
+  const debounce = context.debounceFor(ids.sessionId);
   const backend: SearchBackend = {
     search: async (indexName, searchRequest) =>
       client.search(indexName, { ...searchRequest, ...ids }),
     filterValues: async (indexName, valuesRequest) => client.filterValues(indexName, valuesRequest),
     warn: warnOnce(context),
+    ...(debounce === undefined ? {} : { debounce }),
   };
   try {
     const answer = await answerQueries(queries, backend);
