@@ -9,6 +9,7 @@ import {
 } from "@relevan-dev/client/ask";
 import { type ReactElement, useMemo } from "react";
 
+import { DEFAULT_ASK_AI_LABELS } from "./ask-labels.js";
 import {
   type AnswerLinks,
   answerLinks,
@@ -164,14 +165,22 @@ function renderBlocks(blocks: AnswerBlock[], context: RenderContext): AnswerNode
 /** The props of `<AskAnswer>`. */
 export interface AskAnswerProps {
   turn: AskTurn;
-  /** Called on a click on a link to a result. */
-  onResultClick: (result: AskResult) => void;
-  /** The accessible name of a citation marker. */
-  citationLabel: (ref: number, title: string) => string;
+  /** Called on a click on a link to a result. Pass `trackClick` of `useRelevanAsk` to send click feedback. */
+  onResultClick?: (result: AskResult) => void;
+  /** The accessible name of a citation marker. Defaults to the `citation` label of `DEFAULT_ASK_AI_LABELS`. */
+  citationLabel?: (ref: number, title: string) => string;
+}
+
+function ignoreClick() {
+  // No click handler: the link still opens its page.
 }
 
 /** The Markdown of an answer as elements, with no raw HTML. */
-export function AskAnswer({ turn, onResultClick, citationLabel }: AskAnswerProps) {
+export function AskAnswer({
+  turn,
+  onResultClick = ignoreClick,
+  citationLabel = DEFAULT_ASK_AI_LABELS.citation,
+}: AskAnswerProps) {
   const blocks = useMemo(() => parseAnswerMarkdown(turn.text), [turn.text]);
   const context: RenderContext = { ...answerLinks(turn), onResultClick, citationLabel };
   return <div className={RELEVAN_CLASS_NAMES.askAnswer}>{renderBlocks(blocks, context)}</div>;
