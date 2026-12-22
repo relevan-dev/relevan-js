@@ -1,3 +1,4 @@
+import type { FilterValuesRequest, FilterValuesResult } from "./server-types.js";
 import type { ClickEvent, SearchRequest, SearchResponse } from "./types.js";
 
 import { type PublicIndexLocation, publicIndexUrl } from "./urls.js";
@@ -36,6 +37,16 @@ export interface RelevanSearchClient {
   search(request: SearchRequest, options?: SearchOptions): Promise<SearchResponse>;
   /** Records a click on a result. It never rejects. */
   trackClick(event: ClickEvent): Promise<void>;
+  /**
+   * Lists the values of the filterable fields with their counts, such as the
+   * facet counts of a search UI. Rejects with a `RelevanError` when the API
+   * answers with an error. A client from `createRelevanClient` or
+   * `createRelevanSearchClient` always has it.
+   */
+  filterValues?: (
+    request?: FilterValuesRequest,
+    options?: SearchOptions,
+  ) => Promise<FilterValuesResult>;
 }
 
 /** Where a search gets its session id, and what it does with the response. */
@@ -104,6 +115,22 @@ function isSearchResponse(value: unknown): value is SearchResponse {
   );
 }
 
+/** Whether a value has the shape of a filter-values answer. */
+export function isFilterValuesResult(value: unknown): value is FilterValuesResult {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "count" in value &&
+    typeof value.count === "number" &&
+    "fields" in value &&
+    typeof value.fields === "object" &&
+    value.fields !== null &&
+    "ranges" in value &&
+    typeof value.ranges === "object" &&
+    value.ranges !== null
+  );
+}
+
 /** The seconds of the `Retry-After` header, if any. */
 export function retryAfter(response: Response): number | undefined {
   const value = Number(response.headers.get("retry-after"));
@@ -136,6 +163,36 @@ export function createRelevanSearchClient(
   options: RelevanSearchClientOptions,
 ): RelevanSearchClient {
   return createSearchClient(options, undefined);
+}
+
+/** Posts a request to the public filter-values route of an index. */
+function publicFilterValues(
+  baseUrl: string,
+  headers: Record<string, string>,
+  doFetch: typeof fetch,
+) {
+  return async (request: FilterValuesRequest = {}, options?: SearchOptions) => {
+    const response = await doFetch(`${baseUrl}/filter-values`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(request),
+      credentials: "omit",
+      signal: options?.signal ?? null,
+    });
+    if (!response.ok) {
+      const fallback = `Relevan filter-values failed with HTTP ${String(response.status)}`;
+      throw new RelevanError(
+        response.status,
+        await errorMessage(response, fallback),
+        retryAfter(response),
+      );
+    }
+    const result: unknown = await response.json();
+    if (!isFilterValuesResult(result)) {
+      throw new RelevanError(response.status, "Relevan filter-values returned an unknown response");
+    }
+    return result;
+  };
 }
 
 /** The search client, with an optional session that a collector provides. */
@@ -221,5 +278,7 @@ export function createSearchClient(
     }
   }
 
-  return { location, search, trackClick };
+  const filterValues = publicFilterValues(baseUrl, headers, doFetch);
+
+  return { location, search, trackClick, filterValues };
 }
