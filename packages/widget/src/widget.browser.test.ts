@@ -208,5 +208,4 @@ describe("the widget", () => {
     });
     form.remove();
   });
-
 });
