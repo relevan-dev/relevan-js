@@ -13,12 +13,12 @@ describe("conversions", () => {
     sessionStorage.setItem(SESSION_STORAGE_KEY, "session-1");
   });
 
-  it("ties a conversion to the result that the reader last picked, once the route takes them", async () => {
+  it("sends a conversion to the events route, tied to the result that the reader last picked", async () => {
     rememberPick(location, PICK);
     const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ accepted: 1 }));
 
     const sent = await sendConversion(
-      { location, publishableKey: location.publishableKey, fetch: fetchMock, live: true },
+      { location, publishableKey: location.publishableKey, fetch: fetchMock },
       { label: "signup", value: 20, currency: "USD" },
     );
 
@@ -43,8 +43,7 @@ describe("conversions", () => {
     });
   });
 
-  it("sends nothing while the events route does not take conversions", async () => {
-    rememberPick(location, PICK);
+  it("sends nothing and resolves false with no picked result", async () => {
     const fetchMock = vi.fn<typeof fetch>();
 
     const sent = await sendConversion(

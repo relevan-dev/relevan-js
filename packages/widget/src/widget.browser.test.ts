@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import {
+  EVENTS_URL,
   FEEDBACK_URL,
   SEARCH_URL,
   jsonResponse,
@@ -33,6 +34,9 @@ function relevanApi(hits = HITS) {
   return vi.fn<typeof fetch>(async (input, request) => {
     if (requestUrl(input) === FEEDBACK_URL) {
       return jsonResponse({ message: "Feedback recorded" });
+    }
+    if (requestUrl(input) === EVENTS_URL) {
+      return jsonResponse({ accepted: 1, rejected: [] }, { status: 202 });
     }
     const body = requestJson(request);
     const query = typeof body === "object" && body !== null && "query" in body ? body.query : "";
@@ -156,7 +160,7 @@ describe("the widget", () => {
     nav.remove();
   });
 
-  it("sends no conversion until the events route takes them", async () => {
+  it("sends a conversion of the picked result to the events route", async () => {
     const fetchMock = relevanApi();
     widget = init({ ...location, fetch: fetchMock, debounceMs: 0 });
 
@@ -164,10 +168,45 @@ describe("the widget", () => {
     await page.getByRole("option", { name: /Rotate a key/ }).click();
     const sent = await widget.reportConversion({ label: "signup" });
 
-    expect(sent).toBe(false);
-    expect(fetchMock.mock.calls.map(([input]) => requestUrl(input))).toEqual([
-      SEARCH_URL,
-      FEEDBACK_URL,
-    ]);
+    expect(sent).toBe(true);
+    const [conversion] = callsTo(fetchMock, EVENTS_URL);
+    expect(requestHeader(conversion?.[1], "x-relevan-integration")).toBe(`widget/${VERSION}`);
+    expect(requestJson(conversion?.[1])).toMatchObject({
+      events: [
+        {
+          action_name: "conversion",
+          query_id: "q-key",
+          event_attributes: {
+            object: { object_id: "doc-keys" },
+            position: { ordinal: 1 },
+            relevan: { label: "signup" },
+          },
+        },
+      ],
+    });
   });
+
+  it("sends a conversion on the submit of a form marked with data-relevan-conversion", async () => {
+    const fetchMock = relevanApi();
+    widget = init({ ...location, fetch: fetchMock, debounceMs: 0 });
+    widget.open("key");
+    await page.getByRole("option", { name: /Rotate a key/ }).click();
+    const form = document.createElement("form");
+    form.dataset["relevanConversion"] = "signup";
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+    });
+    document.body.append(form);
+
+    form.requestSubmit();
+
+    await vi.waitFor(() => {
+      expect(callsTo(fetchMock, EVENTS_URL)).toHaveLength(1);
+    });
+    expect(requestJson(callsTo(fetchMock, EVENTS_URL)[0]?.[1])).toMatchObject({
+      events: [{ action_name: "conversion", event_attributes: { relevan: { label: "signup" } } }],
+    });
+    form.remove();
+  });
+
 });
