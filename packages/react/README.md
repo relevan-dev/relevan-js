@@ -166,16 +166,19 @@ What the panel does:
 
 The options of `createRelevanAskClient` are those of `createRelevanClient`, plus `partition` for an index with a partition field. The props of `<AskAi>`:
 
-| Prop         | Default | What it does                                                            |
-| ------------ | ------- | ----------------------------------------------------------------------- |
-| `client`     | none    | The client from `createRelevanAskClient`. Create it once.               |
-| `thumbs`     | `true`  | Shows the thumbs up and thumbs down under each answer.                  |
-| `maxResults` | `5`     | The most top results under a turn with no answer.                       |
-| `persist`    | `true`  | Keeps the conversation in `sessionStorage` for the tab.                 |
-| `onRate`     | none    | Called after a rating, with the entry, the rating, and whether it sent. |
-| `labels`     | English | The text of the panel. `DEFAULT_ASK_AI_LABELS` has each key.            |
-| `theme`      | none    | The `--relevan-*` custom properties. See [Branding](#branding).         |
-| `className`  | none    | Adds a class to the root.                                               |
+| Prop              | Default | What it does                                                            |
+| ----------------- | ------- | ----------------------------------------------------------------------- |
+| `client`          | none    | The client from `createRelevanAskClient`. Create it once.               |
+| `initialQuestion` | none    | A question that the panel asks when it mounts. See below.               |
+| `thumbs`          | `true`  | Shows the thumbs up and thumbs down under each answer.                  |
+| `maxResults`      | `5`     | The most top results under a turn with no answer.                       |
+| `persist`         | `true`  | Keeps the conversation in `sessionStorage` for the tab.                 |
+| `onRate`          | none    | Called after a rating, with the entry, the rating, and whether it sent. |
+| `labels`          | English | The text of the panel. `DEFAULT_ASK_AI_LABELS` has each key.            |
+| `theme`           | none    | The `--relevan-*` custom properties. See [Branding](#branding).         |
+| `className`       | none    | Adds a class to the root.                                               |
+
+`initialQuestion` opens the panel with a question already asked, such as the query of a search page or an "Ask AI about this" link. The panel asks it once, after it restores the conversation of the tab, so the question joins that conversation. It does not ask it again when the last question of the conversation is the same, so a reload shows the answer and sends no new question. A change to the prop after the panel mounts asks nothing; give the panel a new `key` to ask a new question.
 
 `useRelevanAsk({ client })` gives the same conversation with no markup: `entries`, `isAnswering`, `ask`, `stop`, `reset`, `rate`, `canRate`, and `trackClick`. `<AskAnswer turn={...} />` renders the Markdown of one answer, and `parseAnswerMarkdown` parses it into a tree with no HTML. Pass `onResultClick={trackClick}` to send a click when the reader opens a cited page, and `citationLabel` to change the accessible name of a citation marker, which defaults to the `citation` label of `DEFAULT_ASK_AI_LABELS`.
 

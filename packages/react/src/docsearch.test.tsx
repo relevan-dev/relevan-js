@@ -105,6 +105,35 @@ describe(relevanDocSearchProps, () => {
       ]);
   });
 
+  it("shows the characters of an escaped highlight as the reader wrote them", async () => {
+    const hit = {
+      ...searchHit("doc-quotes", {
+        title: "Quotes",
+        url: "https://docs.example.test/quotes",
+        category: "Guides",
+        content: "unused",
+      }),
+      highlights: {
+        content: ["It&#39;s a <em>quote</em> &amp; a &lt;b&gt; tag"],
+      },
+    };
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse(searchResponse([hit], { queryId: "q-quote" })),
+    );
+    const client = createRelevanClient({ ...location, fetch: fetchMock });
+    const props = relevanDocSearchProps({ client, debounceMs: TYPING_DEBOUNCE_MS });
+    const screen = await render(<DocSearch {...props} />);
+
+    await screen.getByRole("button", { name: /search/i }).click();
+    await userEvent.keyboard("quote");
+
+    const result = screen.getByRole("link", { name: /Quotes/ });
+    await expect.element(result).toHaveTextContent("It's a quote & a <b> tagGuides > Quotes");
+    const mark = result.element().querySelector("mark");
+    expect(mark?.textContent).toBe("quote");
+    expect(result.element().querySelector("b")).toBeNull();
+  });
+
   it("sends a click and navigates when the reader presses Enter on a result", async () => {
     const fetchMock = relevanApi();
     const navigate = vi.fn<(url: string) => void>();
