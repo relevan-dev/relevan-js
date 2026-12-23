@@ -32,8 +32,16 @@ export function setDefaultContext(context: WidgetContext | undefined): void {
   defaultContext = context;
 }
 
+// A server render or a build step has no DOM. There the class extends
+// `Object`, so the module loads, and only `init` in a browser defines the element.
+const ElementBase =
+  typeof HTMLElement === "undefined"
+    ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the class is never constructed where there is no DOM
+      (Object as unknown as typeof HTMLElement)
+    : HTMLElement;
+
 /** The search button and modal of the widget. */
-export class RelevanSearchElement extends HTMLElement {
+export class RelevanSearchElement extends ElementBase {
   /** The context of this element. Defaults to the one of `init`. */
   context: WidgetContext | undefined;
   private readonly root: ShadowRoot;
