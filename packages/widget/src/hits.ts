@@ -9,7 +9,7 @@ export interface WidgetFields {
   title?: string;
   /** The URL of the page. Defaults to `url`. A hit with no URL is left out. */
   url?: string;
-  /** The text for the snippet. Defaults to `content`. */
+  /** The text for the snippet. Defaults to `content`, then `body`, the field of a sitemap source. */
   content?: string;
 }
 
@@ -34,6 +34,9 @@ export const DEFAULT_FIELDS: Required<WidgetFields> = {
   url: "url",
   content: "content",
 };
+
+/** The snippet field of a sitemap source, read when the default `content` field is missing. */
+const BODY_FIELD = "body";
 
 const SNIPPET_LENGTH = 160;
 
@@ -96,14 +99,18 @@ function cut(text: string): string {
 /** Maps the hits of one response to rows. A hit with no URL, or a URL that opens no page, is left out. */
 export function widgetHits(hits: readonly SearchHit[], fields: WidgetFields = {}): WidgetHit[] {
   const names = { ...DEFAULT_FIELDS, ...fields };
+  const snippetFields =
+    fields.content === undefined ? [names.content, BODY_FIELD] : [names.content];
   return hits.flatMap((hit, position) => {
     const rawUrl = textField(hit.document, names.url);
     const url = rawUrl === undefined ? undefined : pageUrl(rawUrl);
     if (url === undefined) {
       return [];
     }
-    const fragment = hit.highlights?.[names.content]?.[0];
-    const content = textField(hit.document, names.content);
+    const field =
+      snippetFields.find((name) => textField(hit.document, name) !== undefined) ?? names.content;
+    const fragment = hit.highlights?.[field]?.[0];
+    const content = textField(hit.document, field);
     let snippet: TextPart[] = [];
     if (fragment !== undefined) {
       snippet = highlightParts(fragment);
