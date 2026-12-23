@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/widget",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "A drop-in search box with autocomplete for any website, from one script tag",
   "keywords": [
     "autocomplete",
