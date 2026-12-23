@@ -40,4 +40,47 @@ describe("the citations of an answer", () => {
     const second = reference("doc-1", undefined, "q-2");
     expect(citedReferences("[doc-1]", [first, second])).toEqual([second]);
   });
+
+  describe("with numeric ids", () => {
+    // Ranked with the ids 3, 1, 2: the 1st result is id 3, not id 1.
+    const ranked = (ids: string[]) => ids.map((id, position) => ({ ...reference(id), position }));
+
+    it("does not take a footnote number for the result with that id", () => {
+      expect(citedReferences("Velvet is used [1].", ranked(["3", "1", "2"]))).toEqual([]);
+      expect(citedReferences("Velvet is used [1, 2].", ranked(["3", "1", "2"]))).toEqual([]);
+    });
+
+    it("finds a numeric id that is also its rank", () => {
+      const inOrder = ranked(["1", "2", "3"]);
+      expect(citedReferences("Velvet is used [2].", inOrder)).toEqual([inOrder[1]]);
+    });
+
+    it("finds a numeric id past the number of results", () => {
+      const refs = ranked(["3", "1", "17"]);
+      expect(citedReferences("See [17].", refs)).toEqual([refs[2]]);
+    });
+  });
+
+  it("finds an id in brackets as a whole token only", () => {
+    const a = reference("doc-1");
+    const c = reference("doc-3");
+    expect(citedReferences("Use [doc-1, doc-3].", [a, c])).toEqual([a, c]);
+    expect(citedReferences("Use [doc-1-old] or [xdoc-3].", [a, c])).toEqual([]);
+    expect(citedReferences("Read [doc-1](https://elsewhere.example.test/1).", [a])).toEqual([]);
+  });
+
+  it("finds a URL only when it is absolute, with a host", () => {
+    const answer = "See https://other.example.test/pricing for a plan, a page, and /pricing.";
+    for (const url of ["/pricing", "/", "a", "pricing", "docs.example.test/keys"]) {
+      expect(citedReferences(answer, [reference("x", url)])).toEqual([]);
+    }
+  });
+
+  it("does not find a URL inside another link", () => {
+    const answer = "See https://other.example.test/?next=https://docs.example.test/keys";
+    expect(citedReferences(answer, [KEYS])).toEqual([]);
+    expect(
+      citedReferences("See https://other.example.test/docs.example.test/keys", [KEYS]),
+    ).toEqual([]);
+  });
 });
