@@ -133,6 +133,30 @@ describe("the widget", () => {
     expect(limits.element().querySelector("mark")?.textContent).toBe("60");
   });
 
+  it("shows the escaped text of a highlight once, and escaped markup as text", async () => {
+    const hits = [
+      searchHit(
+        "doc-quote",
+        { title: "Quotes", url: "#quotes", content: "plain" },
+        {
+          content: [
+            "It&#39;s a <em>quote</em> &amp; a &lt;b&gt; tag &lt;img src=x onerror=alert(1)&gt;",
+          ],
+        },
+      ),
+    ];
+    widget = init({ ...location, fetch: relevanApi(hits), debounceMs: 0 });
+
+    widget.open("quote");
+    const quotes = page.getByRole("option", { name: /Quotes/ });
+    await expect.element(quotes).toBeVisible();
+    expect(quotes.element().textContent).toBe(
+      "QuotesIt's a quote & a <b> tag <img src=x onerror=alert(1)>",
+    );
+    expect(quotes.element().querySelector("mark")?.textContent).toBe("quote");
+    expect(quotes.element().querySelectorAll("img, b")).toHaveLength(0);
+  });
+
   it("opens on Ctrl+K and says when nothing matched", async () => {
     widget = init({ ...location, fetch: relevanApi([]), debounceMs: 0 });
 
