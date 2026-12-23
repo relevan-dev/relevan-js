@@ -46,6 +46,27 @@ describe(widgetHits, () => {
       { text: " now", marked: false },
     ]);
   });
+
+  it("reads the body field of a sitemap page when the document has no content field", () => {
+    const [plain, highlighted] = widgetHits([
+      searchHit("page-1", { url: "/a", body: "Install the widget." }),
+      searchHit("page-2", { url: "/b", body: "plain" }, { body: ["Install the <em>widget</em>"] }),
+    ]);
+
+    expect(plain?.snippet).toEqual([{ text: "Install the widget.", marked: false }]);
+    expect(highlighted?.snippet).toEqual([
+      { text: "Install the ", marked: false },
+      { text: "widget", marked: true },
+    ]);
+  });
+
+  it("reads only the content field that the options name", () => {
+    const [row] = widgetHits([searchHit("page-1", { url: "/a", body: "Body text" })], {
+      content: "summary",
+    });
+
+    expect(row?.snippet).toEqual([]);
+  });
 });
 
 describe(highlightParts, () => {
