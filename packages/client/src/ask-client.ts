@@ -1,5 +1,6 @@
 import type { AskRating, AskTurn } from "./ask-types.js";
 import type { RelevanCollector } from "./collector.js";
+import type { ClickErrorHandler } from "./search-click.js";
 import type { ClickEvent } from "./types.js";
 
 import { applyAskPart, emptyAskTurn, readAskStream } from "./ask-stream.js";
@@ -45,6 +46,8 @@ export interface RelevanAskOptions extends PublicIndexLocation {
   collector?: RelevanCollector;
   /** The one partition to search, for an index with a partition field. */
   partition?: string;
+  /** Gets each click that `trackClick` did not record. Defaults to `console.warn`. See `RelevanSearchClientOptions`. */
+  onClickError?: ClickErrorHandler;
 }
 
 /** A message of the chat, as the AI SDK sends it. The API reads only the text of the last user message. */

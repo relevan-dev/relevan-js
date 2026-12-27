@@ -37,7 +37,7 @@ const client = createRelevanClient({
 ```
 
 - `client.search(request)` posts to `POST /v1/public/{orgSlug}/indexes/{indexName}/search`. The request is the Relevan search request: `query`, `size`, `from`, `filters`, and `mode`. An error response rejects with a `RelevanError` that has `status` (403 for a blocked origin, 402 for a used-up quota, 429 for a rate limit) and `retryAfterSeconds`.
-- `client.trackClick({ queryId, objectId, position })` posts a click to `POST .../feedback`. `position` is the 0-based index of the result in the response. It never rejects.
+- `client.trackClick({ queryId, objectId, position })` posts a click to `POST .../feedback`. `position` is the 0-based index of the result in the response. It never rejects. A click that is not recorded goes to the `onClickError(error, event)` option of the client, or to `console.warn` without it: an error response as a `RelevanError` with `status`, a failed request as its fetch error, and a click with no `queryId` or a position that is not a 0-based integer as an `Error`, without a request.
 - `client.filterValues({ query, fields, size, filters })` posts to `POST .../filter-values` and resolves to the values of each filterable field with their counts, such as the facet counts of a search UI. With `query`, the counts cover the documents that the same search returns. Leave out an empty query. Ask for the counts after the search response, not beside the search. The method is optional on the `RelevanClient` type, so call it as `client.filterValues?.(...)`.
 
 Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan-dev/react` does with `react/<version>`.
