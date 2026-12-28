@@ -70,6 +70,29 @@ describe(widgetHits, () => {
 });
 
 describe(highlightParts, () => {
+  it("decodes the text that the API escapes, so each character shows once", () => {
+    expect(highlightParts("It&#39;s a <em>quote</em> &amp; a &lt;b&gt; tag")).toEqual([
+      { text: "It's a ", marked: false },
+      { text: "quote", marked: true },
+      { text: " & a <b> tag", marked: false },
+    ]);
+  });
+
+  it("decodes an escaped character in a highlighted word", () => {
+    expect(highlightParts("Ask <em>O&#39;Brien</em> &#x26; <mark>R&amp;D</mark>")).toEqual([
+      { text: "Ask ", marked: false },
+      { text: "O'Brien", marked: true },
+      { text: " & ", marked: false },
+      { text: "R&D", marked: true },
+    ]);
+  });
+
+  it("decodes in one pass and keeps an unknown entity as it is", () => {
+    expect(highlightParts("&amp;lt;em&amp;gt; &nbsp; &#99999999;")).toEqual([
+      { text: "&lt;em&gt; &nbsp; &#99999999;", marked: false },
+    ]);
+  });
+
   it("keeps markup that is not a highlight tag as text", () => {
     expect(highlightParts("<b>60</b> <mark>keys</mark>")).toEqual([
       { text: "<b>60</b> ", marked: false },

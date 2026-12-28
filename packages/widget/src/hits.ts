@@ -66,9 +66,46 @@ export function pageUrl(url: string): string | undefined {
   }
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+const ENTITY = /&(?:#(\d{1,7})|#x([\da-f]{1,6})|(amp|lt|gt|quot|apos));/gi;
+
+function codePointText(codePoint: number, entity: string): string {
+  return codePoint <= 0x10_ff_ff ? String.fromCodePoint(codePoint) : entity;
+}
+
+/**
+ * Decodes the entities of escaped text in one pass, so `&amp;lt;` gives `&lt;`
+ * and not `<`. An unknown entity stays as it is.
+ */
+function decodeEntities(html: string): string {
+  return html.replace(
+    ENTITY,
+    (entity, decimal: string | undefined, hex: string | undefined, name: string | undefined) => {
+      if (decimal !== undefined) {
+        return codePointText(Number.parseInt(decimal, 10), entity);
+      }
+      if (hex !== undefined) {
+        return codePointText(Number.parseInt(hex, 16), entity);
+      }
+      return NAMED_ENTITIES[name?.toLowerCase() ?? ""] ?? entity;
+    },
+  );
+}
+
 const MARK_TAG = /<\/?(?:em|mark)>/g;
 
-/** Splits a highlight fragment of the API on its `<em>` or `<mark>` tags. */
+/**
+ * Splits a highlight fragment of the API on its `<em>` or `<mark>` tags. The
+ * API escapes the text of a fragment, so each part is decoded to plain text,
+ * which the view renders as a text node. Any other markup stays text.
+ */
 export function highlightParts(fragment: string): TextPart[] {
   const parts: TextPart[] = [];
   let marked = false;
@@ -76,14 +113,14 @@ export function highlightParts(fragment: string): TextPart[] {
   for (const match of fragment.matchAll(MARK_TAG)) {
     const text = fragment.slice(start, match.index);
     if (text.length > 0) {
-      parts.push({ text, marked });
+      parts.push({ text: decodeEntities(text), marked });
     }
     marked = !match[0].startsWith("</");
     start = match.index + match[0].length;
   }
   const rest = fragment.slice(start);
   if (rest.length > 0) {
-    parts.push({ text: rest, marked });
+    parts.push({ text: decodeEntities(rest), marked });
   }
   return parts;
 }
