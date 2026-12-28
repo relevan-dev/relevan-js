@@ -39,6 +39,14 @@ export interface AskResult {
   /** The URL of the page, an absolute http or https URL, or null. */
   url: string | null;
   title: string;
+  /**
+   * The index of the search that returned the result. An answer can search
+   * the other indexes that the Ask AI setting of its index lists. Click
+   * feedback on the result goes to this index. An older API leaves it out.
+   */
+  indexName?: string;
+  /** The label of the index of the result in the answer, such as "Docs". */
+  source?: string;
 }
 
 /** The message metadata of a turn: the `start` part sends the ids, the `finish` part the outcome. */

@@ -11,6 +11,7 @@ export {
   type RelevanAskOptions,
   type RelevanAskTransportOptions,
 } from "./ask-client.js";
+export type { AskClickEvent } from "./ask-clicks.js";
 export { parseAnswerMarkdown, type AnswerBlock, type AnswerInline } from "./ask-markdown.js";
 export { applyAskPart, emptyAskTurn, readAskStream, type AskStreamPart } from "./ask-stream.js";
 export type {

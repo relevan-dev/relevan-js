@@ -164,6 +164,50 @@ describe(createRelevanAskClient, () => {
       false,
     );
   });
+
+  it("keeps the index and the label of a result of another index", async () => {
+    const blogPost = { ...citation, ref: 2, queryId: "q-blog", indexName: "blog", source: "Blog" };
+    const parts = answerParts.map((part) =>
+      part.type === "data-relevan-citations" ? { ...part, data: [citation, blogPost] } : part,
+    );
+    const client = createRelevanAskClient({
+      ...location,
+      fetch: async () => askStreamResponse(parts),
+    });
+
+    const turn = await client.ask({ conversationId: "c-1", messages: [question] });
+
+    expect(turn.citations).toEqual([citation, blogPost]);
+  });
+
+  it("sends a click to the feedback route of the index of the result, with the key of the client", async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ status: "accepted" }, { status: 202 }),
+    );
+    const client = createRelevanAskClient({ ...location, fetch: fetchMock });
+
+    await client.trackClick({
+      queryId: "q-blog",
+      objectId: "post-1",
+      position: 2,
+      indexName: "blog",
+    });
+    await client.trackClick({ queryId: "q-1", objectId: "doc-1", position: 0 });
+
+    expect(fetchMock.mock.calls.map(([input]) => requestUrl(input))).toEqual([
+      "https://api.example.test/v1/public/acme/indexes/blog/feedback",
+      "https://api.example.test/v1/public/acme/indexes/docs/feedback",
+    ]);
+    expect(requestJson(fetchMock.mock.calls[0]?.[1])).toEqual({
+      actionName: "click",
+      queryId: "q-blog",
+      objectId: "post-1",
+      position: 2,
+    });
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+      headers: { "x-api-key": "relevan_pub_test" },
+    });
+  });
 });
 
 describe(relevanAskTransport, () => {

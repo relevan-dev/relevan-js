@@ -1,15 +1,14 @@
 import type { AskRating, AskTurn } from "./ask-types.js";
 import type { RelevanCollector } from "./collector.js";
 import type { ClickErrorHandler } from "./search-click.js";
-import type { ClickEvent } from "./types.js";
 
+import { type AskClickEvent, createAskTrackClick } from "./ask-clicks.js";
 import { applyAskPart, emptyAskTurn, readAskStream } from "./ask-stream.js";
 import { collectorInternals } from "./collector-internals.js";
 import {
   INTEGRATION_HEADER_VALUE,
   RelevanError,
   type SearchSession,
-  createSearchClient,
   errorMessage,
   readStoredSessionId,
   retryAfter,
@@ -89,8 +88,11 @@ export interface RelevanAskClient {
   ask(request: AskRequest): Promise<AskTurn>;
   /** Sends a reader's thumbs up or down on an answer. Resolves true when the API took it. It never rejects. */
   rate(event: AskRatingEvent): Promise<boolean>;
-  /** Records a click on a result of an answer. It never rejects. */
-  trackClick(event: ClickEvent): Promise<void>;
+  /**
+   * Records a click on a result of an answer, on the feedback route of the
+   * index of the result. It never rejects.
+   */
+  trackClick(event: AskClickEvent): Promise<void>;
 }
 
 /** The options of the AI SDK `DefaultChatTransport`, and of the `transport` of the InstantSearch `Chat` widget. */
@@ -151,7 +153,7 @@ export function createRelevanAskClient(options: RelevanAskOptions): RelevanAskCl
   const doFetch = fetchOf(options);
   const headers = headersOf(options);
   const session = askSession(options.collector);
-  const clicks = createSearchClient(
+  const trackClick = createAskTrackClick(
     options,
     options.collector === undefined ? undefined : collectorInternals(options.collector),
   );
@@ -218,7 +220,7 @@ export function createRelevanAskClient(options: RelevanAskOptions): RelevanAskCl
     }
   }
 
-  return { location, ask, rate, trackClick: async (event) => clicks.trackClick(event) };
+  return { location, ask, rate, trackClick };
 }
 
 /** Reads the stream copy up to the `start` part, and keeps its session id. */
