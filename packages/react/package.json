@@ -1,6 +1,6 @@
 {
   "name": "@relevan-dev/react",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "React hooks, a DocSearch adapter, and agent deep links for Relevan public search",
   "keywords": [
     "docsearch",
