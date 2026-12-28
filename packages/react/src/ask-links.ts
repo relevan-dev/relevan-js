@@ -10,6 +10,14 @@ export interface AnswerLinks {
   origins: Set<string>;
 }
 
+/** Gives the `href` of a link to a page, from the absolute URL of the page. */
+export type MapAskUrl = (url: string) => string;
+
+/** The `href` of each link when the page passes no `mapUrl`: the URL as it is. */
+export function keepUrl(url: string): string {
+  return url;
+}
+
 /** The URL when it is an absolute http or https URL. */
 export function httpUrl(url: string): URL | undefined {
   try {

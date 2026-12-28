@@ -4,6 +4,7 @@ import type { AskRating, AskResult } from "@relevan-dev/client/ask";
 
 import type { AskEntry } from "./ask-conversation.js";
 import type { AskAiLabels } from "./ask-labels.js";
+import type { MapAskUrl } from "./ask-links.js";
 
 import { AskAnswer } from "./ask-answer.js";
 import { AskResultList } from "./ask-result-list.js";
@@ -43,6 +44,7 @@ export interface AskTurnViewProps {
   /** Rates the answer, or undefined when the reader cannot rate it. */
   onRate: ((rating: AskRating) => void) | undefined;
   onResultClick: (result: AskResult) => void;
+  mapUrl: MapAskUrl;
 }
 
 /** One question and its answer: the Markdown, a note, the sources or the top results, and the thumbs. */
@@ -52,6 +54,7 @@ export function AskTurnView({
   maxResults,
   onRate,
   onResultClick,
+  mapUrl,
 }: AskTurnViewProps) {
   const { turn } = entry;
   const note = noteOf(entry, labels);
@@ -60,7 +63,12 @@ export function AskTurnView({
       <p className={names.askQuestion}>{entry.question}</p>
       {!turn.done && turn.text === "" ? <p className={names.askNote}>{labels.thinking}</p> : null}
       {turn.text === "" ? null : (
-        <AskAnswer turn={turn} onResultClick={onResultClick} citationLabel={labels.citation} />
+        <AskAnswer
+          turn={turn}
+          onResultClick={onResultClick}
+          citationLabel={labels.citation}
+          mapUrl={mapUrl}
+        />
       )}
       {note === undefined ? null : (
         <p className={names.askNote} role={entry.errorStatus === undefined ? undefined : "alert"}>
@@ -73,6 +81,7 @@ export function AskTurnView({
           className={names.askSources}
           heading={labels.sources}
           onResultClick={onResultClick}
+          mapUrl={mapUrl}
         />
       ) : (
         <AskResultList
@@ -80,6 +89,7 @@ export function AskTurnView({
           className={names.askResults}
           heading={labels.results}
           onResultClick={onResultClick}
+          mapUrl={mapUrl}
         />
       )}
       {onRate === undefined ? null : (
