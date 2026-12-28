@@ -1,6 +1,7 @@
 import type { FilterValuesRequest, FilterValuesResult } from "./server-types.js";
 import type { ClickEvent, SearchRequest, SearchResponse } from "./types.js";
 
+import { type ClickErrorHandler, createTrackClick } from "./search-click.js";
 import { type PublicIndexLocation, publicIndexUrl } from "./urls.js";
 import { VERSION } from "./version.js";
 
@@ -21,6 +22,13 @@ export interface RelevanSearchClientOptions extends PublicIndexLocation {
    * Defaults to `INTEGRATION_HEADER_VALUE`. A library on top of the client sets its own.
    */
   integration?: string;
+  /**
+   * Gets each click that `trackClick` did not record: a `RelevanError` for an
+   * error response, the fetch error for a failed request, or an `Error` for a
+   * click with no queryId or a position that is not a 0-based integer, which
+   * the client does not send. Defaults to `console.warn`.
+   */
+  onClickError?: ClickErrorHandler;
 }
 
 /** The options of one search. */
@@ -35,7 +43,7 @@ export interface RelevanSearchClient {
   readonly location: PublicIndexLocation;
   /** Searches the index. Rejects with a `RelevanError` when the API answers with an error. */
   search(request: SearchRequest, options?: SearchOptions): Promise<SearchResponse>;
-  /** Records a click on a result. It never rejects. */
+  /** Records a click on a result. It never rejects; a click it did not record goes to `onClickError`. */
   trackClick(event: ClickEvent): Promise<void>;
   /**
    * Lists the values of the filterable fields with their counts, such as the
@@ -255,28 +263,19 @@ export function createSearchClient(
     return result;
   }
 
-  async function trackClick(event: ClickEvent) {
-    const sessionId = currentSessionId();
-    const body = {
-      actionName: "click",
-      queryId: event.queryId,
-      objectId: event.objectId,
-      position: event.position,
-      ...(sessionId === undefined ? {} : { sessionId }),
-    };
-    try {
-      // sendBeacon cannot set the x-api-key header, so a keepalive fetch outlives the page instead.
-      await doFetch(`${baseUrl}/feedback`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        credentials: "omit",
-        keepalive: true,
-      });
-    } catch {
-      // A lost click must not break the page.
-    }
-  }
+  const trackClick = createTrackClick({
+    url: `${baseUrl}/feedback`,
+    headers,
+    doFetch,
+    sessionId: currentSessionId,
+    errorFor: async (response) =>
+      new RelevanError(
+        response.status,
+        await errorMessage(response, `Relevan click failed with HTTP ${String(response.status)}`),
+        retryAfter(response),
+      ),
+    onClickError: options.onClickError,
+  });
 
   const filterValues = publicFilterValues(baseUrl, headers, doFetch);
 

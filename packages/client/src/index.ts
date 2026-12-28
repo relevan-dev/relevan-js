@@ -13,6 +13,7 @@ export {
   type RelevanSearchClient,
   type RelevanSearchClientOptions,
 } from "./search-client.js";
+export type { ClickErrorHandler } from "./search-click.js";
 export {
   type CartEvent,
   type CollectorIds,

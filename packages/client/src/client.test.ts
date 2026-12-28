@@ -1,5 +1,7 @@
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { ClickEvent } from "./types.js";
+
 import { RelevanError, SESSION_STORAGE_KEY, createRelevanClient } from "./client.js";
 import { jsonResponse, requestJson, searchHit, searchResponse } from "./test-fixtures.js";
 import { VERSION } from "./version.js";
@@ -25,6 +27,12 @@ function memoryStorage(): Storage {
     removeItem: (key) => values.delete(key),
     setItem: (key, value) => values.set(key, value),
   };
+}
+
+function withoutQueryId(): ClickEvent {
+  const event = { queryId: "", objectId: "doc-2", position: 0 };
+  Reflect.deleteProperty(event, "queryId");
+  return event;
 }
 
 function requestBody(fetchMock: Mock<typeof fetch>, call: number): unknown {
@@ -183,6 +191,100 @@ describe(createRelevanClient, () => {
     await expect(
       client.trackClick({ queryId: "q-1", objectId: "doc-2", position: 0 }),
     ).resolves.toBeUndefined();
+  });
+
+  it.each([400, 403, 500])("reports a click that the API answers with HTTP %i", async (status) => {
+    const onClickError = vi.fn<(error: Error, event: unknown) => void>();
+    const client = createRelevanClient({
+      ...location,
+      fetch: async () => jsonResponse({ message: "Refused" }, { status }),
+      onClickError,
+    });
+    const click = { queryId: "q-1", objectId: "doc-2", position: 0 };
+
+    await expect(client.trackClick(click)).resolves.toBeUndefined();
+
+    expect(onClickError).toHaveBeenCalledOnce();
+    const [error, event] = onClickError.mock.calls[0] ?? [];
+    expect(error).toBeInstanceOf(RelevanError);
+    expect(error).toMatchObject({ status, message: "Refused" });
+    expect(event).toEqual(click);
+  });
+
+  it("reports a click whose request fails", async () => {
+    const onClickError = vi.fn<(error: Error) => void>();
+    const failure = new TypeError("Failed to fetch");
+    const client = createRelevanClient({
+      ...location,
+      fetch: async () => {
+        throw failure;
+      },
+      onClickError,
+    });
+
+    await client.trackClick({ queryId: "q-1", objectId: "doc-2", position: 0 });
+
+    expect(onClickError).toHaveBeenCalledWith(failure, expect.anything());
+  });
+
+  it("warns on the console about a failed click when no onClickError is given", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+    const client = createRelevanClient({
+      ...location,
+      fetch: async () => jsonResponse({ message: "Origin not allowed" }, { status: 403 }),
+    });
+
+    await client.trackClick({ queryId: "q-1", objectId: "doc-2", position: 0 });
+
+    expect(warn).toHaveBeenCalledWith("Origin not allowed");
+    warn.mockRestore();
+  });
+
+  it("does not report a click that the API records", async () => {
+    const onClickError = vi.fn<(error: Error) => void>();
+    const client = createRelevanClient({
+      ...location,
+      fetch: async () => jsonResponse({ accepted: 1 }),
+      onClickError,
+    });
+
+    await client.trackClick({ queryId: "q-1", objectId: "doc-2", position: 0 });
+
+    expect(onClickError).not.toHaveBeenCalled();
+  });
+
+  it("never rejects a click when onClickError throws", async () => {
+    const client = createRelevanClient({
+      ...location,
+      fetch: async () => jsonResponse({ message: "Refused" }, { status: 500 }),
+      onClickError: () => {
+        throw new Error("handler failed");
+      },
+    });
+
+    await expect(
+      client.trackClick({ queryId: "q-1", objectId: "doc-2", position: 0 }),
+    ).resolves.toBeUndefined();
+  });
+
+  it.each([
+    { queryId: "", objectId: "doc-2", position: 0 },
+    withoutQueryId(),
+    { queryId: "q-1", objectId: "doc-2", position: -1 },
+    { queryId: "q-1", objectId: "doc-2", position: 1.5 },
+    { queryId: "q-1", objectId: "doc-2", position: Number.NaN },
+  ])("does not send the click %o and reports it", async (click) => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse({ accepted: 1 }));
+    const onClickError = vi.fn<(error: Error, event: ClickEvent) => void>();
+    const client = createRelevanClient({ ...location, fetch: fetchMock, onClickError });
+
+    await expect(client.trackClick(click)).resolves.toBeUndefined();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onClickError).toHaveBeenCalledOnce();
+    const [error, event] = onClickError.mock.calls[0] ?? [];
+    expect(error?.message).toContain("click was not sent");
+    expect(event).toBe(click);
   });
 
   it("starts a collector that does nothing when the page renders on a server", () => {
