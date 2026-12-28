@@ -95,6 +95,42 @@ describe(mapHitToDocSearch, () => {
     );
   });
 
+  describe("a highlight that the API escaped", () => {
+    function snippetOf(fragment: string): string | null | undefined {
+      const hit = {
+        ...searchHit("doc-1", { title: "T", url: "/t", content: "unused" }),
+        highlights: { content: [fragment] },
+      };
+      return mapHitToDocSearch(hit)?.content;
+    }
+
+    it("escapes an apostrophe once", () => {
+      expect(snippetOf("it&#39;s the <em>key</em>")).toBe("it&#039;s the <mark>key</mark>");
+    });
+
+    it("escapes an ampersand once", () => {
+      expect(snippetOf("keys &amp; <em>tokens</em>")).toBe("keys &amp; <mark>tokens</mark>");
+    });
+
+    it("escapes a < in the text once, so it shows as text", () => {
+      expect(snippetOf("when a &lt; b, <em>sort</em> &lt;b&gt;")).toBe(
+        "when a &lt; b, <mark>sort</mark> &lt;b&gt;",
+      );
+    });
+
+    it("keeps a highlighted word with escaped characters in a mark", () => {
+      expect(snippetOf("the <em>O&#39;Brien</em> &quot;key&quot;")).toBe(
+        "the <mark>O&#039;Brien</mark> &quot;key&quot;",
+      );
+    });
+
+    it("shows escaped markup in the content as text, decoded only once", () => {
+      expect(snippetOf("&lt;img src=x onerror=alert(1)&gt; &amp;lt;b&amp;gt;")).toBe(
+        "&lt;img src=x onerror=alert(1)&gt; &amp;lt;b&amp;gt;",
+      );
+    });
+  });
+
   it("escapes HTML in each value, because DocSearch renders them as HTML", () => {
     const attack = '<img src=x onerror="alert(1)">';
     const mapped = mapHitToDocSearch(

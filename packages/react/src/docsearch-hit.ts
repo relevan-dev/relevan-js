@@ -91,19 +91,58 @@ function textField(document: Record<string, unknown>, field: string): string | u
   return undefined;
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+const ENTITY = /&(?:#(\d{1,7})|#x([\da-f]{1,6})|(amp|lt|gt|quot|apos));/gi;
+
+function codePointText(codePoint: number, entity: string): string {
+  return codePoint <= 0x10_ff_ff ? String.fromCodePoint(codePoint) : entity;
+}
+
+/**
+ * Decodes the entities of escaped text in one pass, so `&amp;lt;` gives `&lt;`
+ * and not `<`. An unknown entity stays as it is.
+ */
+function decodeEntities(html: string): string {
+  return html.replace(
+    ENTITY,
+    (entity, decimal: string | undefined, hex: string | undefined, name: string | undefined) => {
+      if (decimal !== undefined) {
+        return codePointText(Number.parseInt(decimal, 10), entity);
+      }
+      if (hex !== undefined) {
+        return codePointText(Number.parseInt(hex, 16), entity);
+      }
+      return NAMED_ENTITIES[name?.toLowerCase() ?? ""] ?? entity;
+    },
+  );
+}
+
 const MARK_TAG = /<\/?(?:em|mark)>/g;
 
-/** Escapes a highlight fragment of the API and keeps its `<em>` or `<mark>` tags as `<mark>`. */
+/**
+ * Turns a highlight fragment of the API into HTML with `<mark>` tags. The API
+ * escapes the text of a fragment, so the text is decoded and then escaped
+ * again: each character is escaped once, and any other markup in the fragment
+ * shows as text.
+ */
 function highlightHtml(fragment: string): string {
   const parts = fragment.split(MARK_TAG);
   const tags = fragment.match(MARK_TAG) ?? [];
   return parts
     .map((part, index) => {
       const tag = tags[index];
+      const text = escapeHtml(decodeEntities(part));
       if (tag === undefined) {
-        return escapeHtml(part);
+        return text;
       }
-      return `${escapeHtml(part)}${tag.startsWith("</") ? "</mark>" : "<mark>"}`;
+      return `${text}${tag.startsWith("</") ? "</mark>" : "<mark>"}`;
     })
     .join("");
 }
