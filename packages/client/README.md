@@ -199,7 +199,7 @@ await ask.rate({ turnId: turn.metadata.turnId, queryId: turn.citations[0].queryI
 
 - `ask` reads the AI SDK UI message stream into a turn: the answer Markdown, the citations, the top results, and the metadata. It sends the search session of the tab, and keeps the session that the answer starts.
 - `rate` posts a thumbs up or down to `/ask/feedback`. It never rejects.
-- `trackClick` sends click feedback for a cited result.
+- `trackClick` sends click feedback for a cited result. A result of another index that the Ask AI setting of the index lists has its `indexName`. Pass it, and the click goes to the feedback route of that index, with the same publishable key.
 - `parseAnswerMarkdown` parses the answer into a tree with no HTML, for a renderer that builds elements. It reads the backslash escapes of the API, so `[1]\:` shows as `[1]:`.
 - `relevanAskTransport` returns the options of the AI SDK `DefaultChatTransport`. See the [@relevan-dev/react README](https://github.com/relevan-dev/relevan-js/tree/main/packages/react#ask-ai).
 

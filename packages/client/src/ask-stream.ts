@@ -28,7 +28,7 @@ function askResultOf(value: unknown): AskResult | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
-  const { ref, objectId, queryId, position, title } = value;
+  const { ref, objectId, queryId, position, title, indexName, source } = value;
   if (
     typeof ref !== "number" ||
     typeof objectId !== "string" ||
@@ -44,6 +44,8 @@ function askResultOf(value: unknown): AskResult | undefined {
     position,
     url: httpUrlOrNull(value["url"]),
     title: typeof title === "string" ? title : "",
+    ...(typeof indexName === "string" && indexName !== "" ? { indexName } : {}),
+    ...(typeof source === "string" && source !== "" ? { source } : {}),
   };
 }
 

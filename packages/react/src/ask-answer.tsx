@@ -14,6 +14,8 @@ import {
   type AnswerLinks,
   answerLinks,
   httpUrl,
+  keepUrl,
+  type MapAskUrl,
   pageKey,
   resultLinkHandlers,
 } from "./ask-links.js";
@@ -29,6 +31,7 @@ type AnswerNode = ReactElement | string | null;
 
 interface RenderContext extends AnswerLinks {
   onResultClick: (result: AskResult) => void;
+  mapUrl: MapAskUrl;
   citationLabel: (ref: number, title: string) => string;
 }
 
@@ -46,7 +49,7 @@ function renderLink(
   return (
     <a
       key={key}
-      href={url.href}
+      href={context.mapUrl(url.href)}
       {...(result === undefined ? {} : resultLinkHandlers(result, context.onResultClick))}
     >
       {children}
@@ -68,7 +71,7 @@ function renderCitation(ref: number, key: number, context: RenderContext): Answe
   return (
     <sup key={key} className={RELEVAN_CLASS_NAMES.askCitation}>
       <a
-        href={url.href}
+        href={context.mapUrl(url.href)}
         aria-label={context.citationLabel(ref, result.title)}
         title={result.title}
         {...resultLinkHandlers(result, context.onResultClick)}
@@ -169,6 +172,12 @@ export interface AskAnswerProps {
   onResultClick?: (result: AskResult) => void;
   /** The accessible name of a citation marker. Defaults to the `citation` label of `DEFAULT_ASK_AI_LABELS`. */
   citationLabel?: (ref: number, title: string) => string;
+  /**
+   * Gives the `href` of a link to a page, from the absolute URL of the page.
+   * Pass it when the index stores the URLs of another host, such as the
+   * production URLs on a dev or preview site. Defaults to the URL as it is.
+   */
+  mapUrl?: MapAskUrl;
 }
 
 function ignoreClick() {
@@ -180,8 +189,9 @@ export function AskAnswer({
   turn,
   onResultClick = ignoreClick,
   citationLabel = DEFAULT_ASK_AI_LABELS.citation,
+  mapUrl = keepUrl,
 }: AskAnswerProps) {
   const blocks = useMemo(() => parseAnswerMarkdown(turn.text), [turn.text]);
-  const context: RenderContext = { ...answerLinks(turn), onResultClick, citationLabel };
+  const context: RenderContext = { ...answerLinks(turn), onResultClick, citationLabel, mapUrl };
   return <div className={RELEVAN_CLASS_NAMES.askAnswer}>{renderBlocks(blocks, context)}</div>;
 }

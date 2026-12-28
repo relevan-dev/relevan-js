@@ -50,6 +50,7 @@ export {
   parseAnswerMarkdown,
   type AnswerBlock,
   type AnswerInline,
+  type AskClickEvent,
   type AskCloseReason,
   type AskMessage,
   type AskOutcome,
@@ -65,6 +66,7 @@ export {
 export { AskAi, type AskAiProps } from "./ask-ai.js";
 export { AskAnswer, type AskAnswerProps } from "./ask-answer.js";
 export { DEFAULT_ASK_AI_LABELS, type AskAiLabels } from "./ask-labels.js";
+export type { MapAskUrl } from "./ask-links.js";
 export {
   useRelevanAsk,
   type AskEntry,

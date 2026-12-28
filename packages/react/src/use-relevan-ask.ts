@@ -246,6 +246,7 @@ export function useRelevanAsk({
         queryId: result.queryId,
         objectId: result.objectId,
         position: result.position,
+        ...(result.indexName === undefined ? {} : { indexName: result.indexName }),
       });
     },
     [client],

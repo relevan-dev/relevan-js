@@ -7,6 +7,7 @@ import { type SubmitEvent, useEffect, useId, useRef, useState } from "react";
 import type { AskEntry } from "./ask-conversation.js";
 
 import { type AskAiLabels, askAiLabels } from "./ask-labels.js";
+import { keepUrl, type MapAskUrl } from "./ask-links.js";
 import { AskTurnView } from "./ask-turn.js";
 import { ASK_AI_CSS, RELEVAN_CLASS_NAMES, type RelevanTheme, themeStyle } from "./theme.js";
 import { type UseRelevanAskResult, useRelevanAsk } from "./use-relevan-ask.js";
@@ -31,6 +32,12 @@ export interface AskAiProps {
   thumbs?: boolean;
   /** The most top results under a turn with no answer. Defaults to 5. */
   maxResults?: number;
+  /**
+   * Gives the `href` of a link to a page, from the absolute URL of the page.
+   * Pass it when the index stores the URLs of another host, such as the
+   * production URLs on a dev or preview site. Defaults to the URL as it is.
+   */
+  mapUrl?: MapAskUrl;
   /** Keeps the conversation in `sessionStorage` for this tab. Defaults to true. */
   persist?: boolean;
   /** Called after the reader rates an answer, with whether the API took the rating. */
@@ -81,6 +88,7 @@ export function AskAi({
   initialQuestion,
   thumbs = true,
   maxResults = 5,
+  mapUrl = keepUrl,
   persist = true,
   onRate,
   labels: labelOverrides,
@@ -134,6 +142,7 @@ export function AskAi({
                   : undefined
               }
               onResultClick={handleResultClick}
+              mapUrl={mapUrl}
             />
           ))}
         </ol>
