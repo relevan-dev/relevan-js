@@ -1,5 +1,17 @@
 # @relevan-dev/client
 
+## 0.4.0
+
+### Minor Changes
+
+- 130e82c: Keep the `indexName` and the `source` label of each Ask AI result. An answer can cite the other indexes that the Ask AI setting of its index lists. `trackClick` of the Ask AI client takes the `indexName` of the result and sends the click to the feedback route of that index, with the publishable key of the client.
+
+### Patch Changes
+
+- bf52b1e: Report a click that `trackClick` did not record. A click that the API answers with an error, such as 400, 403 or 500, or whose request fails, goes to the new `onClickError(error, event)` option, or to `console.warn` without it. Before, it looked like a success. `trackClick` still resolves to `undefined` and never rejects.
+  
+  Do not send a click with no `queryId`, or with a position that is not a 0-based integer. It goes to `onClickError` instead.
+
 ## 0.3.0
 
 ### Minor Changes
