@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["docusaurus.config.ts", "sidebars.ts", "playwright.config.ts", "tests/**/*"]
+}

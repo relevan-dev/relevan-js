@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "types": ["@docusaurus/module-type-aliases"]
+  },
+  "include": ["src/**/*", "*.config.ts"]
+}
