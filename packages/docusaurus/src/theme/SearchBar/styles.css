@@ -20,3 +20,9 @@
 .DocSearch-Logo {
   display: none;
 }
+
+/* When Relevan does not answer, the notice that search is unavailable takes
+   the place of the "no results" text. */
+.relevan-search--unavailable .DocSearch-NoResults > :not(.relevan-search-unavailable) {
+  display: none;
+}

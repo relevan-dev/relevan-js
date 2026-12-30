@@ -18,7 +18,7 @@ export interface RelevanThemeConfig {
    * `relevan-verify=...`. The build writes it to `/.well-known/relevan-verify.txt`.
    */
   verification?: string;
-  /** The placeholder of the search input. Defaults to "Search the docs". */
+  /** The placeholder of the search input. Defaults to the translated "Search docs". */
   placeholder?: string;
 }
 

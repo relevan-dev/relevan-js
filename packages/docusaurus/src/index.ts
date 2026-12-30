@@ -5,6 +5,7 @@ import type {
   ThemeConfigValidationContext,
 } from "@docusaurus/types";
 
+import { readDefaultCodeTranslationMessages } from "@docusaurus/theme-translations";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,13 @@ export default function relevanDocusaurusTheme(context: LoadContext): Plugin {
   return {
     name: "@relevan-dev/docusaurus",
     getThemePath: () => fileURLToPath(new URL("theme", import.meta.url)),
+    // The texts of the button and the modal use the ids of the Algolia theme,
+    // so they take its translations for each locale.
+    getDefaultCodeTranslationMessages: async () =>
+      readDefaultCodeTranslationMessages({
+        locale: context.i18n.currentLocale,
+        name: "theme-search-algolia",
+      }),
     async postBuild({ outDir }) {
       if (config.verification === undefined) {
         return;

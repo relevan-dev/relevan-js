@@ -197,6 +197,9 @@ catalogs:
     '@docusaurus/preset-classic':
       specifier: ^3.10.2
       version: 3.10.2
+    '@docusaurus/theme-translations':
+      specifier: ^3.10.2
+      version: 3.10.2
     '@docusaurus/types':
       specifier: ^3.10.2
       version: 3.10.2
@@ -543,6 +546,9 @@ importers:
       '@docsearch/react':
         specifier: 'catalog:'
         version: 5.2.0(@algolia/client-search@5.65.1)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)
+      '@docusaurus/theme-translations':
+        specifier: 'catalog:'
+        version: 3.10.2
       '@relevan-dev/client':
         specifier: workspace:^
         version: link:../client

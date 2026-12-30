@@ -45,6 +45,7 @@
   "dependencies": {
     "@docsearch/css": "catalog:",
     "@docsearch/react": "catalog:",
+    "@docusaurus/theme-translations": "catalog:",
     "@relevan-dev/client": "workspace:^",
     "@relevan-dev/react": "workspace:^"
   },

@@ -1,4 +1,4 @@
-import { type Page, type Request, expect, test } from "@playwright/test";
+import { type Page, type Request, type Route, expect, test } from "@playwright/test";
 
 // The example site searches the index "docs" of the org "example". The tests
 // answer the API from here, so no request leaves the machine.
@@ -27,6 +27,18 @@ function searchResponse() {
         matchedTerms: ["install"],
       },
       {
+        id: "page-slashes",
+        score: 0.6,
+        document: {
+          url: "https://docs.example.com//evil.example.net/x",
+          title: "Install with slashes",
+          body: "A path that starts with two slashes.",
+        },
+        explanation: "",
+        matchedFields: ["title"],
+        matchedTerms: ["install"],
+      },
+      {
         id: "page-elsewhere",
         score: 0.5,
         document: {
@@ -39,7 +51,7 @@ function searchResponse() {
         matchedTerms: ["install"],
       },
     ],
-    searchContext: { queryId: "query-1", sessionId: "session-1", totalHits: 2 },
+    searchContext: { queryId: "query-1", sessionId: "session-1", totalHits: 3 },
   };
 }
 
@@ -48,7 +60,14 @@ interface Api {
   clicks: Request[];
 }
 
-async function answerApi(page: Page): Promise<Api> {
+/** Answers a search. The default gives the results above. */
+type SearchAnswer = (route: Route, request: Request) => Promise<void>;
+
+async function answerResults(route: Route) {
+  await route.fulfill({ json: searchResponse(), headers: CORS });
+}
+
+async function answerApi(page: Page, answerSearch: SearchAnswer = answerResults): Promise<Api> {
   const api: Api = { searches: [], clicks: [] };
   await page.route(`${INDEX_URL}/**`, async (route) => {
     const request = route.request();
@@ -58,7 +77,7 @@ async function answerApi(page: Page): Promise<Api> {
     }
     if (request.url().endsWith("/search")) {
       api.searches.push(request);
-      await route.fulfill({ json: searchResponse(), headers: CORS });
+      await answerSearch(route, request);
       return;
     }
     if (request.url().endsWith("/feedback")) {
@@ -71,11 +90,15 @@ async function answerApi(page: Page): Promise<Api> {
   return api;
 }
 
-async function search(page: Page, query: string) {
+async function openModal(page: Page) {
   await page
-    .getByRole("button", { name: /search/i })
+    .getByRole("button", { name: /search|chercher/i })
     .first()
     .click();
+}
+
+async function search(page: Page, query: string) {
+  await openModal(page);
   await page.getByRole("searchbox").fill(query);
   await expect(page.getByRole("option", { name: /Install guide elsewhere/ })).toBeVisible();
 }
@@ -170,4 +193,107 @@ test("serves the well-known verification file", async ({ request }) => {
   const response = await request.get("/.well-known/relevan-verify.txt");
   expect(response.ok()).toBe(true);
   expect(await response.text()).toBe("relevan-verify=example-token\n");
+});
+
+test("keeps a result path with leading slashes on the site", async ({ page }) => {
+  await answerApi(page);
+  await page.goto("/");
+  await search(page, "install");
+  await expect(
+    page.getByRole("option", { name: /Install with slashes/ }).getByRole("link"),
+  ).toHaveAttribute("href", "/evil.example.net/x");
+});
+
+/** The fields of the filters of a search request. */
+function filterFields(request: Request | undefined): string[] {
+  const body: unknown = request?.postDataJSON();
+  if (typeof body !== "object" || body === null || !("filters" in body)) {
+    return [];
+  }
+  const { filters } = body;
+  return Array.isArray(filters)
+    ? filters.flatMap((filter: unknown) =>
+        typeof filter === "object" && filter !== null && "field" in filter
+          ? [String(filter.field)]
+          : [],
+      )
+    : [];
+}
+
+/** The 400 that the search route gives for a filter on a field that the index does not have. */
+async function rejectVersionFilter(route: Route, request: Request) {
+  if (filterFields(request).includes("version")) {
+    await route.fulfill({
+      status: 400,
+      json: { message: "Filter references unknown field 'version'." },
+      headers: CORS,
+    });
+    return;
+  }
+  await answerResults(route);
+}
+
+test("searches again without the version filter on an index with no version field", async ({
+  page,
+}) => {
+  const api = await answerApi(page, rejectVersionFilter);
+  await page.goto("/docs/next/intro");
+  await search(page, "install");
+  expect(api.searches.map(filterFields)).toEqual([["version", "lang"], ["lang"]]);
+
+  // A later search of the session leaves the version filter out at once.
+  await page.getByRole("searchbox").fill("npm");
+  await expect.poll(() => api.searches.length).toBe(3);
+  expect(filterFields(api.searches[2])).toEqual(["lang"]);
+  await expect(page.getByRole("option", { name: /Install guide elsewhere/ })).toBeVisible();
+});
+
+const FAILURES: [string, SearchAnswer][] = [
+  [
+    "a 401",
+    async (route) =>
+      route.fulfill({ status: 401, json: { message: "Invalid key." }, headers: CORS }),
+  ],
+  [
+    "a 500",
+    async (route) => route.fulfill({ status: 500, json: { message: "boom" }, headers: CORS }),
+  ],
+  ["a network error", async (route) => route.abort("failed")],
+];
+
+for (const [name, answer] of FAILURES) {
+  test(`shows that search is unavailable on ${name}`, async ({ page }) => {
+    const pageErrors: Error[] = [];
+    const logged: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error));
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().startsWith("[relevan]")) {
+        logged.push(message.text());
+      }
+    });
+    const api = await answerApi(page, answer);
+    await page.goto("/docs/intro");
+    await openModal(page);
+    await page.getByRole("searchbox").fill("install");
+    await expect(page.getByText("Search is unavailable")).toBeVisible();
+    await expect(page.getByText(/No results/)).toBeHidden();
+
+    await page.getByRole("searchbox").fill("npm");
+    await expect.poll(() => api.searches.length).toBe(2);
+    await expect(page.getByText("Search is unavailable")).toBeVisible();
+    expect(pageErrors).toEqual([]);
+    expect(logged).toHaveLength(1);
+  });
+}
+
+test("shows the button and the modal in the language of the page", async ({ page }) => {
+  await answerApi(page, async (route) =>
+    route.fulfill({ status: 500, json: { message: "boom" }, headers: CORS }),
+  );
+  await page.goto("/fr/docs/intro");
+  await expect(page.getByRole("button", { name: "Chercher" }).first()).toBeVisible();
+  await openModal(page);
+  await expect(page.getByRole("searchbox")).toHaveAttribute("placeholder", "Rechercher des docs");
+  await page.getByRole("searchbox").fill("installer");
+  await expect(page.getByText("Impossible de récupérer les résultats")).toBeVisible();
 });

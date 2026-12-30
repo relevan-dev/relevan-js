@@ -10,7 +10,6 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import {
   type DocSearchHitComponentProps,
   type RelevanDocSearchProps,
-  createRelevanClient,
   relevanDocSearchProps,
 } from "@relevan-dev/react";
 import { type MouseEvent, type ReactNode, useCallback, useMemo, useRef, useState } from "react";
@@ -18,11 +17,10 @@ import { createPortal } from "react-dom";
 
 import { contextualFilters } from "../../contextual-filters.js";
 import { mapDocusaurusHit, siteHosts } from "../../hit.js";
+import { useSearchClient } from "../../search-client.js";
+import { useTexts } from "../../search-texts.js";
 import { parseThemeConfig } from "../../theme-config.js";
-import { VERSION } from "../../version.js";
-
-/** The value of the `X-Relevan-Integration` header of the searches and clicks of this theme. */
-const INTEGRATION_HEADER_VALUE = `docusaurus/${VERSION}`;
+import { UNAVAILABLE_CLASS, UnavailableNotice } from "../../unavailable-notice.js";
 
 type Modal = typeof DocSearchModalComponent;
 
@@ -111,22 +109,14 @@ export default function SearchBar(): ReactNode {
     () => parseThemeConfig(siteConfig.themeConfig["relevan"]),
     [siteConfig.themeConfig],
   );
-  const client = useMemo(
-    () =>
-      createRelevanClient({
-        apiBaseUrl: config.apiBaseUrl,
-        orgSlug: config.orgSlug,
-        indexName: config.indexName,
-        publishableKey: config.publishableKey,
-        integration: INTEGRATION_HEADER_VALUE,
-      }),
-    [config],
-  );
+  const { client, unavailable } = useSearchClient(config);
+  const texts = useTexts(config.placeholder);
   const filters = useFilters(config.contextualSearch);
   const open = useOpen();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [modal, setModal] = useState<Modal | undefined>(undefined);
+  const [modalRoot, setModalRoot] = useState<HTMLDivElement | null>(null);
 
   const preload = useCallback(() => {
     async function load() {
@@ -187,20 +177,24 @@ export default function SearchBar(): ReactNode {
         onClick={show}
         onPointerEnter={preload}
         onFocus={preload}
-        translations={{ buttonText: "Search" }}
+        translations={texts.button}
       />
       {isOpen && DocSearchModal !== undefined
         ? createPortal(
-            <DocSearchModal
-              {...docSearchProps}
-              hitComponent={hitComponent}
-              initialScrollY={window.scrollY}
-              onClose={close}
-              placeholder={config.placeholder ?? "Search the docs"}
-            />,
+            <div ref={setModalRoot} className={unavailable ? UNAVAILABLE_CLASS : undefined}>
+              <DocSearchModal
+                {...docSearchProps}
+                hitComponent={hitComponent}
+                initialScrollY={window.scrollY}
+                onClose={close}
+                placeholder={texts.placeholder}
+                translations={texts.modal}
+              />
+            </div>,
             document.body,
           )
         : null}
+      <UnavailableNotice root={modalRoot} active={unavailable} {...texts.unavailable} />
     </>
   );
 }

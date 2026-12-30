@@ -55,7 +55,7 @@ To move from the Algolia theme, remove `themeConfig.algolia` and `@docusaurus/th
 | `apiBaseUrl`       | `https://api.relevan.dev` | The base URL of the Relevan API.                                                                                                                                           |
 | `contextualSearch` | `true`                    | Leaves out the pages of the other docs versions and the other locales. See [Versions and languages](#versions-and-languages).                                              |
 | `verification`     | none                      | The body of the well-known file that proves you control the domain, such as `relevan-verify=...`. See [Prove the domain from the build](#prove-the-domain-from-the-build). |
-| `placeholder`      | `Search the docs`         | The placeholder of the search input.                                                                                                                                       |
+| `placeholder`      | `Search docs`, translated | The placeholder of the search input.                                                                                                                                       |
 
 A missing or wrong field fails `docusaurus build` and `docusaurus start` with a message that names the field.
 
@@ -80,6 +80,14 @@ relevan: {
 ```
 
 `docusaurus build` then writes the file. Deploy the site, and check the domain in the console or with `verify_domain`.
+
+## Languages of the button and the modal
+
+The button, the placeholder, and the texts of the modal use the translation ids of the Algolia theme, such as `theme.SearchBar.label` and `theme.SearchModal.placeholder`. A locale that Docusaurus translates for the Algolia theme, such as `fr`, gets its texts with no work. `docusaurus write-translations` lists the ids for your own translations.
+
+## When search fails
+
+When Relevan does not answer, or answers with an error such as `401` or `500`, the modal shows "Search is unavailable" and the console logs the reason once. When the index has no `version` or `lang` field, for example because the sitemap source did not find versioned docs, the search runs again without that filter, and later searches of the session leave it out.
 
 ## The search request
 
