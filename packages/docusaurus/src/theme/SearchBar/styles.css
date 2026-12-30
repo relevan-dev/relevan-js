@@ -14,3 +14,9 @@
 .navbar__items--right .DocSearch-Button {
   margin-left: 0.5rem;
 }
+
+/* DocSearch always draws the Algolia logo in the modal footer. Relevan answers
+   the searches, so the footer shows the "Powered by Relevan" mark instead. */
+.DocSearch-Logo {
+  display: none;
+}

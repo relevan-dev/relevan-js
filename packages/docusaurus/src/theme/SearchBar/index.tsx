@@ -162,6 +162,7 @@ export default function SearchBar(): ReactNode {
         client,
         mapHit: (hit) => mapDocusaurusHit(hit, siteHosts(siteConfig.url, window.location.host)),
         navigate: leave,
+        poweredBy: true,
         ...(filters.length === 0 ? {} : { request: { filters } }),
       }),
     [client, filters, siteConfig.url, leave],

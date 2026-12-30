@@ -6,6 +6,7 @@
 - Each picked result sends a click to Relevan with the queryId of the search and the position of the result.
 - A result on your site opens through the Docusaurus router, with no page load, on production, a preview deploy, or localhost.
 - The build can write the file that proves you control the domain.
+- The modal footer shows a "Powered by Relevan" mark in place of the Algolia logo.
 
 ## Quick start
 

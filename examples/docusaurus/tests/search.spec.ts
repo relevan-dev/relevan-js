@@ -94,6 +94,8 @@ test("searches the index for the version and the language of the page", async ({
     ],
   });
   expect(api.searches.at(-1)?.headers()["x-relevan-integration"]).toMatch(/^docusaurus\//);
+  await expect(page.getByText("Powered by Relevan")).toBeVisible();
+  await expect(page.locator(".DocSearch-Logo")).toBeHidden();
 });
 
 test("keeps the latest version on a page that is not a docs page", async ({ page }) => {
