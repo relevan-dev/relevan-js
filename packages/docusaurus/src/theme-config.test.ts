@@ -13,7 +13,7 @@ describe(parseThemeConfig, () => {
     });
   });
 
-  it("keeps the optional fields and drops a trailing slash of the API URL", () => {
+  it("keeps the optional fields", () => {
     expect(
       parseThemeConfig({
         ...REQUIRED,
@@ -24,7 +24,7 @@ describe(parseThemeConfig, () => {
       }),
     ).toEqual({
       ...REQUIRED,
-      apiBaseUrl: "http://localhost:3001",
+      apiBaseUrl: "http://localhost:3001/",
       contextualSearch: false,
       verification: "relevan-verify=abc123",
       placeholder: "Search Acme",

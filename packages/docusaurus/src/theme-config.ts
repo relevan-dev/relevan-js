@@ -71,7 +71,7 @@ function readApiBaseUrl(config: Record<string, unknown>): string {
   try {
     const { protocol } = new URL(value);
     if (protocol === "http:" || protocol === "https:") {
-      return value.replace(/\/+$/, "");
+      return value;
     }
   } catch {
     // The error below names the field.
