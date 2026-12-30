@@ -16,7 +16,13 @@ function text(value: unknown): string | undefined {
 export function sitePath(url: string, hosts: ReadonlySet<string>): string {
   try {
     const parsed = new URL(url);
-    return hosts.has(parsed.host) ? `${parsed.pathname}${parsed.search}${parsed.hash}` : url;
+    if (!hosts.has(parsed.host)) {
+      return url;
+    }
+    // A path that starts with "//" is a URL of another host to a browser, so
+    // the leading slashes collapse to one.
+    const path = parsed.pathname.replace(/^\/+/, "/");
+    return `${path}${parsed.search}${parsed.hash}`;
   } catch {
     return url;
   }

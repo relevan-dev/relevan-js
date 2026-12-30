@@ -25,6 +25,15 @@ describe(sitePath, () => {
     expect(sitePath("http://localhost:3000/docs/install", HOSTS)).toBe("/docs/install");
   });
 
+  it("keeps a path with leading slashes on the site", () => {
+    expect(sitePath("https://docs.example.com//evil.example.net/x", HOSTS)).toBe(
+      "/evil.example.net/x",
+    );
+    expect(sitePath("https://docs.example.com///evil.example.net/x?a=1#b", HOSTS)).toBe(
+      "/evil.example.net/x?a=1#b",
+    );
+  });
+
   it("keeps a URL of another host", () => {
     expect(sitePath("https://blog.example.com/post", HOSTS)).toBe("https://blog.example.com/post");
   });
