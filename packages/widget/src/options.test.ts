@@ -13,6 +13,7 @@ describe(readScriptOptions, () => {
         relevanTitleField: "name",
         relevanSize: "5",
         relevanMode: "autocomplete",
+        relevanMinQueryLength: "3",
         relevanPlaceholder: "Search the docs",
         relevanShortcut: "off",
         relevanMount: "#nav",
@@ -26,6 +27,7 @@ describe(readScriptOptions, () => {
         fields: { title: "name" },
         size: 5,
         mode: "autocomplete",
+        minQueryLength: 3,
         placeholder: "Search the docs",
         shortcut: false,
       },
@@ -46,6 +48,7 @@ describe(readScriptOptions, () => {
       relevanIndex: "i",
       relevanSize: "-2",
       relevanMode: "fuzzy",
+      relevanMinQueryLength: "two",
     });
 
     expect(parsed?.options).toEqual({ publishableKey: "k", orgSlug: "o", indexName: "i" });
@@ -53,12 +56,26 @@ describe(readScriptOptions, () => {
 });
 
 describe(resolveOptions, () => {
-  it("searches in search mode by default, so the clicks tune the index", () => {
-    expect(resolveOptions({ publishableKey: "k", orgSlug: "o", indexName: "i" })).toMatchObject({
+  it("sets no mode by default, so the widget types in autocomplete and submits in search", () => {
+    const resolved = resolveOptions({ publishableKey: "k", orgSlug: "o", indexName: "i" });
+
+    expect(resolved).toMatchObject({
       apiBaseUrl: "https://api.relevan.dev",
-      mode: "search",
       size: 8,
+      minQueryLength: 2,
       shortcut: true,
     });
+    expect(resolved.mode).toBeUndefined();
+  });
+
+  it("keeps a minimum query length of 0", () => {
+    expect(
+      readScriptOptions({
+        relevanKey: "k",
+        relevanOrg: "o",
+        relevanIndex: "i",
+        relevanMinQueryLength: "0",
+      })?.options.minQueryLength,
+    ).toBe(0);
   });
 });

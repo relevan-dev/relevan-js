@@ -91,7 +91,7 @@ describe("the widget", () => {
     expect(requestHeader(clicks[0]?.[1], "x-relevan-integration")).toBe(`widget/${VERSION}`);
   });
 
-  it("labels each search with the widget and searches in search mode", async () => {
+  it("labels each search with the widget and searches in autocomplete mode as the reader types", async () => {
     const fetchMock = relevanApi();
     widget = init({ ...location, fetch: fetchMock, debounceMs: 0, size: 5 });
 
@@ -99,7 +99,7 @@ describe("the widget", () => {
     await expect.element(page.getByRole("option", { name: /Rotate a key/ })).toBeVisible();
 
     const [search] = callsTo(fetchMock, SEARCH_URL);
-    expect(requestJson(search?.[1])).toEqual({ query: "keys", size: 5, mode: "search" });
+    expect(requestJson(search?.[1])).toEqual({ query: "keys", size: 5, mode: "autocomplete" });
     expect(requestHeader(search?.[1], "x-relevan-integration")).toBe(`widget/${VERSION}`);
     expect(requestHeader(search?.[1], "x-api-key")).toBe("relevan_pub_test");
   });

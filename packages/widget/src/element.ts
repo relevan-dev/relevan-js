@@ -2,7 +2,12 @@
 // the reader types. Picking a result sends a click with the queryId and the
 // position of the result, with no code on the page.
 
-import type { RelevanSearchClient, SearchResponse } from "@relevan-dev/client";
+import {
+  type RelevanSearchClient,
+  type SearchResponse,
+  isLongEnough,
+  searchAsYouType,
+} from "@relevan-dev/client";
 
 import type { ResolvedOptions } from "./options.js";
 
@@ -23,6 +28,8 @@ export interface WidgetContext {
 interface ShownResults {
   queryId: string;
   hits: WidgetHit[];
+  /** The query of the search, when it was a full search in mode `search`. */
+  fullQuery?: string;
 }
 
 let defaultContext: WidgetContext | undefined;
@@ -140,16 +147,22 @@ export class RelevanSearchElement extends ElementBase {
   private schedule(): void {
     this.cancelSearch();
     const query = this.input?.value.trim() ?? "";
-    if (query.length === 0) {
+    if (!isLongEnough(query, this.widget?.options.minQueryLength ?? 0)) {
       this.show(undefined, "");
       return;
     }
     this.timer = setTimeout(() => {
-      void this.search(query);
+      void this.search(query, false);
     }, this.widget?.options.debounceMs ?? 0);
   }
 
-  private async search(query: string): Promise<void> {
+  /** Runs a full search in mode `search` at once, as on Enter with no highlighted result. */
+  private submit(query: string): void {
+    this.cancelSearch();
+    void this.search(query, true);
+  }
+
+  private async search(query: string, full: boolean): Promise<void> {
     const widget = this.widget;
     if (widget === undefined) {
       console.error("Relevan: call init() before the <relevan-search> element searches.");
@@ -158,16 +171,17 @@ export class RelevanSearchElement extends ElementBase {
     const { options, client } = widget;
     const controller = new AbortController();
     this.controller = controller;
+    const mode = full ? "search" : options.mode;
     let response: SearchResponse;
     try {
-      response = await client.search(
+      response = await searchAsYouType(
+        client,
         {
           query,
           size: options.size,
-          mode: options.mode,
           ...(options.filters === undefined ? {} : { filters: options.filters }),
         },
-        { signal: controller.signal },
+        { mode, signal: controller.signal },
       );
     } catch {
       if (!controller.signal.aborted) {
@@ -180,7 +194,11 @@ export class RelevanSearchElement extends ElementBase {
     }
     const hits = widgetHits(response.results, options.fields);
     this.show(
-      { queryId: response.searchContext.queryId, hits },
+      {
+        queryId: response.searchContext.queryId,
+        hits,
+        ...(mode === "search" ? { fullQuery: query } : {}),
+      },
       hits.length === 0 ? `No results for “${query}”` : undefined,
     );
   }
@@ -225,6 +243,14 @@ export class RelevanSearchElement extends ElementBase {
       return;
     }
     event.preventDefault();
+    const query = this.input?.value.trim() ?? "";
+    const full = this.shown?.fullQuery !== undefined && this.shown.fullQuery === query;
+    if (this.active < 0 && !full) {
+      if (query.length > 0) {
+        this.submit(query);
+      }
+      return;
+    }
     const hit = this.shown?.hits[Math.max(this.active, 0)];
     if (hit !== undefined) {
       this.pick(hit);
