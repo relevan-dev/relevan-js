@@ -92,7 +92,7 @@ export function buildView(settings: {
     { href: "https://relevan.dev", target: "_blank", rel: "noopener" },
     "Search by Relevan",
   );
-  footer.append(element("span", {}, "↑↓ to move · ↵ to open"), credit);
+  footer.append(element("span", {}, "↑↓ to move · ↵ to search or open"), credit);
   dialog.append(bar, list, status, footer);
   return { style, trigger, dialog, input, close, list, status };
 }

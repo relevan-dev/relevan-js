@@ -57,3 +57,11 @@ export function fakeRelevanApi(
   };
   return { calls, fetch: fetchMock };
 }
+
+/** Waits out a debounce, so a test can show that no search ran. */
+export async function wait(ms: number): Promise<void> {
+  // oxlint-disable-next-line promise/avoid-new -- setTimeout has no promise form in the browser
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}

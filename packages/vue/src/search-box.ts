@@ -13,8 +13,14 @@ export interface RelevanSearchBoxProps {
   index?: string;
   /** The number of suggestions. Defaults to 5. */
   size?: number;
-  /** The search mode of the suggestions. Defaults to `autocomplete`. */
+  /**
+   * The search mode of the suggestions as the reader types. Defaults to
+   * `autocomplete`, with a fallback to `search` on an index with no
+   * autocomplete field.
+   */
   mode?: "search" | "autocomplete";
+  /** The fewest characters before the box searches as the reader types. Defaults to 2. */
+  minQueryLength?: number;
   /** The document field of the link of each suggestion. Defaults to `url`. */
   hrefField?: string;
   /** The document field of the title. Defaults to `title`. */
@@ -26,7 +32,11 @@ export interface RelevanSearchBoxProps {
   label?: string;
   /** `@select`: the reader picked a suggestion with Enter, after the click is reported. Without it, the link opens. */
   onSelect?: (hit: SearchHit, position: number) => void;
-  /** `@submit`: Enter with no picked suggestion. Without it, the page goes to `searchPath`. */
+  /**
+   * `@submit`: Enter with no picked suggestion. Without it, the page goes to
+   * `searchPath`. With neither, the box runs a full search in mode `search`
+   * and shows its results.
+   */
   onSubmit?: (query: string) => void;
 }
 
@@ -43,7 +53,8 @@ export const RelevanSearchBox = defineComponent(
     const search = useRelevanSearch({
       ...(props.index === undefined ? {} : { index: props.index }),
       size: () => props.size ?? 5,
-      mode: () => props.mode ?? "autocomplete",
+      mode: () => props.mode,
+      minQueryLength: () => props.minQueryLength,
     });
     const active = ref(-1);
     const open = ref(false);
@@ -73,6 +84,9 @@ export const RelevanSearchBox = defineComponent(
         props.onSubmit(query);
       } else if (props.searchPath !== undefined && query.length > 0) {
         context.navigate(`${props.searchPath}?q=${encodeURIComponent(query)}`);
+      } else if (props.searchPath === undefined) {
+        search.submit();
+        open.value = true;
       }
     }
 
@@ -137,6 +151,7 @@ export const RelevanSearchBox = defineComponent(
       "index",
       "size",
       "mode",
+      "minQueryLength",
       "hrefField",
       "titleField",
       "searchPath",

@@ -1,4 +1,8 @@
-import type { SearchFilter, SearchRequest } from "@relevan-dev/client";
+import {
+  DEFAULT_MIN_QUERY_LENGTH,
+  type SearchFilter,
+  type SearchRequest,
+} from "@relevan-dev/client";
 
 import type { WidgetFields } from "./hits.js";
 
@@ -20,12 +24,15 @@ export interface WidgetOptions {
   /** The filters of each search. */
   filters?: SearchFilter[];
   /**
-   * The search mode. Defaults to `search`, whose clicks tune the index.
-   * `autocomplete` matches the start of each word as the reader types, but
-   * Relevan does not tune the index from it, and it needs an index with
-   * autocomplete fields.
+   * The search mode as the reader types. Defaults to `autocomplete`: it
+   * matches the start of each word, with no model calls. On an index with no
+   * autocomplete field, the widget falls back to `search`. Enter with no
+   * highlighted result always runs a full search in mode `search`, whose
+   * clicks tune the index.
    */
   mode?: SearchRequest["mode"];
+  /** The fewest characters before the widget searches as the reader types. Defaults to 2. */
+  minQueryLength?: number;
   /** The most results to show. Defaults to 8. */
   size?: number;
   /** The text of the search button and the input. Defaults to "Search". */
@@ -42,16 +49,16 @@ export interface WidgetOptions {
 
 /** The options with their defaults applied. */
 export type ResolvedOptions = Required<
-  Omit<WidgetOptions, "fields" | "filters" | "navigate" | "fetch">
+  Omit<WidgetOptions, "fields" | "filters" | "mode" | "navigate" | "fetch">
 > &
-  Pick<WidgetOptions, "fields" | "filters" | "navigate" | "fetch">;
+  Pick<WidgetOptions, "fields" | "filters" | "mode" | "navigate" | "fetch">;
 
 export function resolveOptions(options: WidgetOptions): ResolvedOptions {
   return {
     ...options,
     apiBaseUrl: options.apiBaseUrl ?? DEFAULT_API_BASE_URL,
-    mode: options.mode ?? "search",
     size: options.size ?? 8,
+    minQueryLength: options.minQueryLength ?? DEFAULT_MIN_QUERY_LENGTH,
     placeholder: options.placeholder ?? "Search",
     shortcut: options.shortcut ?? true,
     debounceMs: options.debounceMs ?? 150,
@@ -70,6 +77,11 @@ function positiveInteger(value: string | undefined): number | undefined {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
+function nonNegativeInteger(value: string | undefined): number | undefined {
+  const parsed = value === undefined || value === "" ? Number.NaN : Number(value);
+  return Number.isInteger(parsed) && parsed >= 0 ? parsed : undefined;
+}
+
 /**
  * Reads the options from the `data-relevan-*` attributes of the script tag.
  * Returns undefined when the key, the organization, or the index is missing.
@@ -86,6 +98,7 @@ export function readScriptOptions(data: DOMStringMap): ScriptOptions | undefined
   };
   const size = positiveInteger(data["relevanSize"]);
   const mode = data["relevanMode"];
+  const minQueryLength = nonNegativeInteger(data["relevanMinQueryLength"]);
   const options: WidgetOptions = {
     publishableKey: relevanKey,
     orgSlug: relevanOrg,
@@ -94,6 +107,7 @@ export function readScriptOptions(data: DOMStringMap): ScriptOptions | undefined
     ...(Object.keys(fields).length > 0 ? { fields } : {}),
     ...(size === undefined ? {} : { size }),
     ...(mode === "search" || mode === "autocomplete" ? { mode } : {}),
+    ...(minQueryLength === undefined ? {} : { minQueryLength }),
     ...(data["relevanPlaceholder"] ? { placeholder: data["relevanPlaceholder"] } : {}),
     ...(data["relevanShortcut"] === "off" ? { shortcut: false } : {}),
   };

@@ -16,8 +16,14 @@ export interface SearchBoxProps {
   index?: string;
   /** The number of suggestions. Defaults to 5. */
   size?: number;
-  /** The search mode of the suggestions. Defaults to `autocomplete`. */
+  /**
+   * The search mode of the suggestions as the reader types. Defaults to
+   * `autocomplete`, with a fallback to `search` on an index with no
+   * autocomplete field.
+   */
   mode?: "search" | "autocomplete";
+  /** The fewest characters before the box searches as the reader types. Defaults to 2. */
+  minQueryLength?: number;
   /** The document field of the link of each suggestion. Defaults to `url`. */
   hrefField?: string;
   /** The document field of the title. Defaults to `title`. */
@@ -34,7 +40,11 @@ export interface SearchBoxProps {
   renderHit?: (hit: SearchHit) => ReactNode;
   /** Runs when the reader picks a suggestion with Enter, after the click is reported. Defaults to opening its link. */
   onSelect?: (hit: SearchHit, position: number) => void;
-  /** Runs on Enter with no picked suggestion. Defaults to going to `searchPath`. */
+  /**
+   * Runs on Enter with no picked suggestion. Defaults to going to
+   * `searchPath`. With neither, the box runs a full search in mode `search`
+   * and shows its results.
+   */
   onSubmit?: (query: string) => void;
 }
 
@@ -43,6 +53,15 @@ const NO_HITS: SearchHit[] = [];
 
 function go(href: string) {
   window.location.assign(href);
+}
+
+/** The suggestion after an arrow key: -1 is the input, and the ends wrap through it. */
+function nextActive(active: number, step: number, count: number): number {
+  const next = active + step;
+  if (next >= count) {
+    return -1;
+  }
+  return next < -1 ? count - 1 : next;
 }
 
 /**
@@ -54,7 +73,8 @@ export function SearchBox(props: SearchBoxProps) {
   const { index, hrefField = "url", titleField = "title", searchPath } = props;
   const search = useRelevanSearch({
     size: props.size ?? 5,
-    mode: props.mode ?? "autocomplete",
+    ...(props.mode === undefined ? {} : { mode: props.mode }),
+    ...(props.minQueryLength === undefined ? {} : { minQueryLength: props.minQueryLength }),
     ...(index === undefined ? {} : { index }),
   });
   const [active, setActive] = useState(-1);
@@ -81,13 +101,7 @@ export function SearchBox(props: SearchBoxProps) {
       event.preventDefault();
       setOpen(true);
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((current) => {
-        const next = current + step;
-        if (next >= results.length) {
-          return -1;
-        }
-        return next < -1 ? results.length - 1 : next;
-      });
+      setActive((current) => nextActive(current, step, results.length));
       return;
     }
     if (event.key === "Escape") {
@@ -104,7 +118,10 @@ export function SearchBox(props: SearchBoxProps) {
       select(hit, active);
     } else if (props.onSubmit !== undefined) {
       props.onSubmit(query.trim());
-    } else if (searchPath !== undefined && query.trim().length > 0) {
+    } else if (searchPath === undefined) {
+      search.submit();
+      setOpen(true);
+    } else if (query.trim().length > 0) {
       go(`${searchPath}?q=${encodeURIComponent(query.trim())}`);
     }
   }

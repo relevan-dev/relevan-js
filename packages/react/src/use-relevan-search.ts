@@ -1,7 +1,14 @@
 "use client";
 
-import type { RelevanClient, SearchFilter, SearchHit, SearchRequest } from "@relevan-dev/client";
-
+import {
+  DEFAULT_MIN_QUERY_LENGTH,
+  type RelevanClient,
+  type SearchFilter,
+  type SearchHit,
+  type SearchRequest,
+  isLongEnough,
+  searchAsYouType,
+} from "@relevan-dev/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DEFAULT_DEBOUNCE_MS } from "./search-defaults.js";
@@ -18,14 +25,26 @@ export interface UseRelevanSearchOptions {
   size?: number;
   /** The filters of each search. */
   filters?: SearchFilter[];
-  /** The search mode. The API default applies when it is not set. */
+  /**
+   * The mode of the searches as the reader types. Defaults to `autocomplete`,
+   * a prefix match with no model calls. On an index with no autocomplete
+   * field, the hook falls back to `search`. `submit` always sends `search`.
+   */
   mode?: SearchRequest["mode"];
+  /** The fewest characters of the trimmed query before a search as the reader types. Defaults to 2. */
+  minQueryLength?: number;
 }
 
 /** The state and actions of `useRelevanSearch`. */
 export interface UseRelevanSearchResult {
   query: string;
   setQuery: (query: string) => void;
+  /**
+   * Runs a full search in mode `search` at once, with no debounce and no
+   * minimum length. Call it on Enter, on a search button, or on "see all
+   * results". With a `query`, it also sets the query.
+   */
+  submit: (query?: string) => void;
   /** The results of the last search that finished. */
   results: SearchHit[];
   /** The queryId of the search that returned `results`. */
@@ -67,28 +86,71 @@ function useStableFilters(filters: SearchFilter[] | undefined): SearchFilter[] |
   return stable;
 }
 
+/** A query that the reader submitted. Each submit is a new object, so a second submit of the same query searches again. */
+interface Submission {
+  query: string;
+}
+
 /**
- * Searches an index as the reader types. It waits `debounceMs` after the last
- * change of the query, and aborts the request of an older query.
+ * The request for a trimmed query, or undefined when the query is too short to
+ * search as the reader types. A submitted query searches in mode `search`.
+ */
+function requestFor(
+  query: string,
+  submitted: boolean,
+  options: Pick<UseRelevanSearchOptions, "size" | "mode" | "filters"> & { minQueryLength: number },
+): SearchRequest | undefined {
+  if (!submitted && !isLongEnough(query, options.minQueryLength)) {
+    return undefined;
+  }
+  const { size, filters } = options;
+  const mode = submitted ? "search" : options.mode;
+  return {
+    query,
+    ...(size === undefined ? {} : { size }),
+    ...(mode === undefined ? {} : { mode }),
+    ...(filters === undefined ? {} : { filters }),
+  };
+}
+
+/**
+ * Searches an index as the reader types, in mode `autocomplete` by default.
+ * It waits `debounceMs` after the last change of the query, skips a query
+ * shorter than `minQueryLength`, and aborts the request of an older query.
+ * `submit` runs a full search in mode `search`.
  */
 export function useRelevanSearch(options: UseRelevanSearchOptions): UseRelevanSearchResult {
-  const { client, debounceMs = DEFAULT_DEBOUNCE_MS, size, mode } = options;
+  const {
+    client,
+    debounceMs = DEFAULT_DEBOUNCE_MS,
+    minQueryLength = DEFAULT_MIN_QUERY_LENGTH,
+    size,
+    mode,
+  } = options;
   const [query, setQuery] = useState(options.initialQuery ?? "");
+  const [submission, setSubmission] = useState<Submission | undefined>(undefined);
   const [settled, setSettled] = useState<Settled>(NOTHING);
   const filters = useStableFilters(options.filters);
   const trimmed = query.trim();
 
-  const request = useMemo((): SearchRequest | undefined => {
-    if (trimmed.length === 0) {
-      return undefined;
-    }
-    return {
-      query: trimmed,
-      ...(size === undefined ? {} : { size }),
-      ...(mode === undefined ? {} : { mode }),
-      ...(filters === undefined ? {} : { filters }),
-    };
-  }, [trimmed, size, mode, filters]);
+  // A new submission gives a new request, so a second submit of the same query searches again.
+  const request = useMemo(
+    () =>
+      requestFor(trimmed, submission?.query === trimmed, { size, mode, filters, minQueryLength }),
+    [trimmed, size, mode, filters, minQueryLength, submission],
+  );
+  const delayMs = submission?.query === trimmed ? 0 : debounceMs;
+
+  const submit = useCallback(
+    (next?: string) => {
+      const text = next ?? query;
+      if (next !== undefined) {
+        setQuery(next);
+      }
+      setSubmission(text.trim().length === 0 ? undefined : { query: text.trim() });
+    },
+    [query],
+  );
 
   useEffect(() => {
     if (request === undefined) {
@@ -97,7 +159,11 @@ export function useRelevanSearch(options: UseRelevanSearchOptions): UseRelevanSe
     const controller = new AbortController();
     async function run(current: SearchRequest) {
       try {
-        const response = await client.search(current, { signal: controller.signal });
+        const { mode: requestMode, ...rest } = current;
+        const response = await searchAsYouType(client, rest, {
+          mode: requestMode,
+          signal: controller.signal,
+        });
         if (!controller.signal.aborted) {
           setSettled({
             client,
@@ -122,12 +188,12 @@ export function useRelevanSearch(options: UseRelevanSearchOptions): UseRelevanSe
     }
     const timer = setTimeout(() => {
       void run(request);
-    }, debounceMs);
+    }, delayMs);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [client, request, debounceMs]);
+  }, [client, request, delayMs]);
 
   const current = settled.client === client && settled.request === request;
   const shown = request === undefined || settled.client !== client ? NOTHING : settled;
@@ -144,6 +210,7 @@ export function useRelevanSearch(options: UseRelevanSearchOptions): UseRelevanSe
   return {
     query,
     setQuery,
+    submit,
     results: shown.results,
     queryId,
     totalHits: shown.totalHits,

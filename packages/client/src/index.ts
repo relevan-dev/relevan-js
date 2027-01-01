@@ -15,6 +15,13 @@ export {
 } from "./search-client.js";
 export type { ClickErrorHandler } from "./search-click.js";
 export {
+  DEFAULT_MIN_QUERY_LENGTH,
+  isLongEnough,
+  searchAsYouType,
+  type TypeaheadOptions,
+  type TypeaheadSearcher,
+} from "./typeahead.js";
+export {
   type CartEvent,
   type CollectorIds,
   createRelevanCollector,

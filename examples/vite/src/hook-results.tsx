@@ -13,15 +13,23 @@ export function HookResults() {
   return (
     <section>
       <h2>useRelevanSearch</h2>
-      <input
-        type="search"
-        aria-label="Search"
-        placeholder="Search"
-        value={search.query}
-        onChange={(event) => {
-          search.setQuery(event.target.value);
+      <form
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          search.submit();
         }}
-      />
+      >
+        <input
+          type="search"
+          aria-label="Search"
+          placeholder="Search"
+          value={search.query}
+          onChange={(event) => {
+            search.setQuery(event.target.value);
+          }}
+        />
+      </form>
       <AskYourAgent {...location} question={search.query} siteName="the example site" />
       {search.isLoading ? <p>Searching…</p> : null}
       {search.error ? <p role="alert">{search.error.message}</p> : null}
