@@ -42,6 +42,8 @@ const client = createRelevanClient({
 
 Each request sends the `x-api-key` header and `X-Relevan-Integration: js/<version>`. A library on top of the client names itself with the `integration` option, as `@relevan-dev/react` does with `react/<version>`.
 
+A search box uses two modes. `searchAsYouType(client, request, { mode, signal })` searches in `mode: "autocomplete"` when `mode` is not set. When the index answers with a 400 or a 503, because it has no autocomplete field or its rebuild is not done, it sends the search again in `mode: "search"`, and later calls with the same client use `search` at once. With `mode` set, it sends that mode and does not fall back. `isLongEnough(query, minQueryLength)` tells whether a typed query is long enough to search, and `DEFAULT_MIN_QUERY_LENGTH` is 2. Send a submitted query (Enter, a search button, "see all results") in `mode: "search"`. `@relevan-dev/react`, `@relevan-dev/vue`, `@relevan-dev/next`, and `@relevan-dev/widget` use these.
+
 `createRelevanSearchClient` takes the same options, without `collector` and `collect`, and returns a client with `search`, `trackClick`, and `filterValues` only. It does not load the collector, so a script-tag bundle that does not collect behavior events stays small. `@relevan-dev/widget` uses it.
 
 ## The collector
