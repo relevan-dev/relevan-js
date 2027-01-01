@@ -1,5 +1,13 @@
 # @relevan-dev/nuxt
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [5e96a27]
+  - @relevan-dev/client@0.5.0
+  - @relevan-dev/vue@0.2.0
+
 ## 0.1.2
 
 ### Patch Changes

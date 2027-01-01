@@ -1,5 +1,12 @@
 # @relevan-dev/langchain
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [5e96a27]
+  - @relevan-dev/client@0.5.0
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @relevan-dev/instantsearch
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [5e96a27]
+  - @relevan-dev/client@0.5.0
+
 ## 0.2.1
 
 ### Patch Changes
