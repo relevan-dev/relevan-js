@@ -10,3 +10,7 @@ next-env.d.ts
 __screenshots__/
 .nuxt/
 .output/
+.docusaurus/
+examples/docusaurus/build/
+test-results/
+playwright-report/

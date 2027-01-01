@@ -17,6 +17,23 @@ export default defineConfig({
       },
     },
     {
+      files: ["packages/docusaurus/src/index.ts", "packages/docusaurus/src/index.test.ts"],
+      rules: {
+        "import/no-nodejs-modules": "off", // the plugin runs in Node during the Docusaurus build and writes the verification file
+      },
+    },
+    {
+      files: [
+        "packages/docusaurus/src/index.ts",
+        "packages/docusaurus/src/theme/**",
+        "examples/docusaurus/*.config.ts",
+        "examples/docusaurus/sidebars.ts",
+      ],
+      rules: {
+        "import/no-default-export": "off", // Docusaurus loads a plugin, a theme component, a config, and the sidebars from the default export
+      },
+    },
+    {
       files: ["examples/**"],
       rules: {
         "react/jsx-no-literals": "off", // the example apps show fixed English text and have no translations

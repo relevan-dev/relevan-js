@@ -38,5 +38,7 @@ jobs:
         run: pnpm build:examples
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+      - name: Test the Docusaurus example end to end
+        run: pnpm --filter example-docusaurus test:e2e
       - name: Check the package tarballs
         run: pnpm pack:check

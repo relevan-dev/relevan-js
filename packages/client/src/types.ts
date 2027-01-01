@@ -23,8 +23,32 @@ export interface RangeFilter {
   lte?: string | number;
 }
 
+/** Not equals. A document with no value in the field matches. */
+export interface NotTermFilter {
+  field: string;
+  notValue: string | number | boolean;
+}
+
+/** A match on none of several values. A document with no value in the field matches. */
+export interface NotTermsFilter {
+  field: string;
+  notValues: (string | number | boolean)[];
+}
+
+/** `true` matches a document with a value in the field, and `false` a document with none. */
+export interface ExistsFilter {
+  field: string;
+  exists: boolean;
+}
+
 /** One filter of a search. The filters of a search are ANDed. */
-export type SearchFilter = TermFilter | TermsFilter | RangeFilter;
+export type SearchFilter =
+  | TermFilter
+  | TermsFilter
+  | RangeFilter
+  | NotTermFilter
+  | NotTermsFilter
+  | ExistsFilter;
 
 /** The body of `POST /search`. The client adds the session id. */
 export interface SearchRequest {
