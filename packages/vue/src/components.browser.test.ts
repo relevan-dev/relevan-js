@@ -14,6 +14,7 @@ import {
   requestUrl,
   searchHit,
   searchResponse,
+  wait,
 } from "./test-fixtures.js";
 import { useReportConversion } from "./use-report-conversion.js";
 import { VERSION } from "./version.js";
@@ -123,6 +124,42 @@ describe("the components report feedback with no code in the page", () => {
         },
       ]);
     expect(onSelect).toHaveBeenCalledWith(HITS[1], 1);
+  });
+
+  it("<RelevanSearchBox> waits for 2 characters, and runs a full search on Enter with no picked suggestion", async () => {
+    const screen = await render(RelevanSearchBox, {
+      props: { placeholder: "Search" },
+      global: { plugins: [createRelevan()] },
+    });
+    const input = screen.getByRole("combobox");
+
+    await userEvent.fill(input, "r");
+    await wait(300);
+    expect(bodiesTo(fetchMock, "/api/relevan/search")).toEqual([]);
+
+    await userEvent.fill(input, "ra");
+    await expect
+      .poll(() => bodiesTo(fetchMock, "/api/relevan/search"))
+      .toEqual([{ query: "ra", size: 5, mode: "autocomplete" }]);
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .poll(() => bodiesTo(fetchMock, "/api/relevan/search").at(-1))
+      .toEqual({ query: "ra", size: 5, mode: "search" });
+    await expect.element(screen.getByRole("option", { name: "Rate limits" })).toBeVisible();
+  });
+
+  it("<RelevanSearchBox> keeps the mode and the minimum length that the page sets", async () => {
+    const screen = await render(RelevanSearchBox, {
+      props: { placeholder: "Search", mode: "search", minQueryLength: 1 },
+      global: { plugins: [createRelevan()] },
+    });
+
+    await userEvent.fill(screen.getByRole("combobox"), "r");
+
+    await expect
+      .poll(() => bodiesTo(fetchMock, "/api/relevan/search"))
+      .toEqual([{ query: "r", size: 5, mode: "search" }]);
   });
 
   it("<RelevanSearchBox> reports a mouse click on a suggestion", async () => {

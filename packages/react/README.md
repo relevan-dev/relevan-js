@@ -79,7 +79,15 @@ export function Results() {
   const search = useRelevanSearch({ client, size: 10 });
   return (
     <>
-      <input value={search.query} onChange={(event) => search.setQuery(event.target.value)} />
+      <form
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          search.submit();
+        }}
+      >
+        <input value={search.query} onChange={(event) => search.setQuery(event.target.value)} />
+      </form>
       {search.error ? <p role="alert">{search.error.message}</p> : null}
       <ol>
         {search.results.map((hit, position) => (
@@ -95,7 +103,11 @@ export function Results() {
 }
 ```
 
-The hook waits `debounceMs` (150 ms by default) after the last change of the query, and aborts the request of an older query. It returns `query`, `setQuery`, `results`, `queryId`, `totalHits`, `isLoading`, `error`, and `trackClick(hit, position)`. `trackClick` uses the queryId of the shown results. The options `size`, `filters`, and `mode` go into each search.
+The hook waits `debounceMs` (150 ms by default) after the last change of the query, and aborts the request of an older query. It returns `query`, `setQuery`, `submit`, `results`, `queryId`, `totalHits`, `isLoading`, `error`, and `trackClick(hit, position)`. `trackClick` uses the queryId of the shown results. The options `size` and `filters` go into each search.
+
+- As the reader types, the hook searches in `mode: "autocomplete"`: a prefix match with no model calls. A query shorter than `minQueryLength` (2 by default) sends nothing and shows no results. On an index with no autocomplete field, the hook falls back to `mode: "search"` and keeps it for that client.
+- `submit(query?)` runs a full search in `mode: "search"` at once, with no debounce and no minimum length. Call it on Enter, on a search button, or on "see all results". Relevan tunes the index from the clicks on `search` results, not on `autocomplete` results.
+- `mode: "search"` or `mode: "autocomplete"` sets the mode as the reader types, with no fallback. `submit` still sends `search`.
 
 ## AskYourAgent
 

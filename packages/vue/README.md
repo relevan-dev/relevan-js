@@ -109,7 +109,7 @@ The app plugin. It provides the client to the components and registers `v-releva
 
 ### Components
 
-- `<RelevanSearchBox>` shows suggestions (`mode: "autocomplete"`, 5 by default) as the reader types. A suggestion is a link to its `href-field` (default `url`). A click or Enter on a suggestion reports the click and opens the link, or emits `select(hit, position)` when you listen to it. Enter with no suggestion picked goes to `{search-path}?q={query}`, or emits `submit(query)`. Props: `index`, `size`, `mode`, `href-field`, `title-field`, `search-path`, `placeholder`, `label`. Slot: `hit` (`{ hit, position }`).
+- `<RelevanSearchBox>` shows suggestions (`mode: "autocomplete"`, 5 by default) as the reader types. A suggestion is a link to its `href-field` (default `url`). A click or Enter on a suggestion reports the click and opens the link, or emits `select(hit, position)` when you listen to it. Enter with no suggestion picked goes to `{search-path}?q={query}`, or emits `submit(query)`. With neither, it runs a full search in `mode: "search"` and shows its results. The box waits for `min-query-length` characters (2 by default), and falls back to `mode: "search"` on an index with no autocomplete field. Props: `index`, `size`, `mode`, `min-query-length`, `href-field`, `title-field`, `search-path`, `placeholder`, `label`. Slot: `hit` (`{ hit, position }`).
 - `<RelevanResults :response>` renders the results of a search as links that report their clicks. Props: `href-field`, `title-field` (default `title`), `snippet-field`, `index`. Slots: `hit` (`{ hit, position }`) and `empty`.
 - `<RelevanResultLink :href :query-id :object-id :position :session-id?>` is one result link, for results that you render with your own markup.
 
@@ -129,7 +129,11 @@ Reports a click on any element of your own:
 
 ### `useRelevanSearch(options?)`
 
-Searches as the reader types: it waits `debounceMs` (150 ms) after the last change and aborts an older request. It returns `query` (bind it with `v-model`), `results`, `queryId`, `sessionId`, `totalHits`, `isLoading`, `error`, and `trackClick(hit, position)`. `size`, `mode`, and `filters` can be refs or getters. It searches in the browser only.
+Searches as the reader types: it waits `debounceMs` (150 ms) after the last change and aborts an older request. It returns `query` (bind it with `v-model`), `submit`, `results`, `queryId`, `sessionId`, `totalHits`, `isLoading`, `error`, and `trackClick(hit, position)`. `size`, `mode`, `minQueryLength`, and `filters` can be refs or getters. It searches in the browser only.
+
+- As the reader types, it searches in `mode: "autocomplete"`: a prefix match with no model calls. A query shorter than `minQueryLength` (2 by default) sends nothing. On an index with no autocomplete field, it falls back to `mode: "search"`.
+- `submit(query?)` runs a full search in `mode: "search"` at once, with no debounce and no minimum length. Call it on Enter, on a search button, or on "see all results".
+- `mode` sets the mode as the reader types, with no fallback. `submit` still sends `search`.
 
 ### `useReportConversion(index?)`
 

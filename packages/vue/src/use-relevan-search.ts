@@ -1,5 +1,12 @@
-import type { SearchFilter, SearchHit, SearchRequest, SearchResponse } from "@relevan-dev/client";
-
+import {
+  DEFAULT_MIN_QUERY_LENGTH,
+  type SearchFilter,
+  type SearchHit,
+  type SearchRequest,
+  type SearchResponse,
+  isLongEnough,
+  searchAsYouType,
+} from "@relevan-dev/client";
 import {
   type MaybeRefOrGetter,
   type Ref,
@@ -32,14 +39,26 @@ export interface UseRelevanSearchOptions {
   size?: MaybeRefOrGetter<number | undefined>;
   /** The filters of each search. */
   filters?: MaybeRefOrGetter<SearchFilter[] | undefined>;
-  /** The search mode. The API default applies when it is not set. */
+  /**
+   * The mode of the searches as the reader types. Defaults to `autocomplete`,
+   * a prefix match with no model calls. On an index with no autocomplete
+   * field, the composable falls back to `search`. `submit` always sends `search`.
+   */
   mode?: MaybeRefOrGetter<SearchRequest["mode"]>;
+  /** The fewest characters of the trimmed query before a search as the reader types. Defaults to 2. */
+  minQueryLength?: MaybeRefOrGetter<number | undefined>;
 }
 
 /** The state and actions of `useRelevanSearch`. */
 export interface UseRelevanSearchResult {
   /** The query. Bind it with `v-model`. */
   query: Ref<string>;
+  /**
+   * Runs a full search in mode `search` at once, with no debounce and no
+   * minimum length. Call it on Enter, on a search button, or on "see all
+   * results". With a `query`, it also sets the query.
+   */
+  submit: (query?: string) => void;
   /** The results of the last search that finished. */
   results: Readonly<Ref<readonly SearchHit[]>>;
   /** The queryId of the search that returned `results`. */
@@ -82,18 +101,19 @@ function settledOf(response: SearchResponse): Settled {
   };
 }
 
-/** Runs a search after `debounceMs`, and returns the function that cancels it. A canceled search reports nothing. */
+/** Runs a search after `delayMs`, and returns the function that cancels it. A canceled search reports nothing. */
 function scheduleSearch(
   client: RelevanVueClient,
   request: SearchRequest,
-  debounceMs: number,
+  delayMs: number,
   done: (outcome: SearchResponse | Error) => void,
 ): () => void {
   const controller = new AbortController();
   async function run() {
     let outcome: SearchResponse | Error;
     try {
-      outcome = await client.search(request, { signal: controller.signal });
+      const { mode, ...rest } = request;
+      outcome = await searchAsYouType(client, rest, { mode, signal: controller.signal });
     } catch (error) {
       outcome = error instanceof Error ? error : new Error(String(error));
     }
@@ -103,17 +123,25 @@ function scheduleSearch(
   }
   const timer = setTimeout(() => {
     void run();
-  }, debounceMs);
+  }, delayMs);
   return () => {
     clearTimeout(timer);
     controller.abort();
   };
 }
 
+/** A query that the reader submitted. The number makes a second submit of the same query search again. */
+interface Submission {
+  query: string;
+  count: number;
+}
+
 /**
- * Searches an index as the reader types. It waits `debounceMs` after the last
- * change of the query, and aborts the request of an older query. It searches
- * in the browser only, so a server render shows no results.
+ * Searches an index as the reader types, in mode `autocomplete` by default.
+ * It waits `debounceMs` after the last change of the query, skips a query
+ * shorter than `minQueryLength`, and aborts the request of an older query.
+ * `submit` runs a full search in mode `search`. It searches in the browser
+ * only, so a server render shows no results.
  */
 export function useRelevanSearch(options: UseRelevanSearchOptions = {}): UseRelevanSearchResult {
   const client = options.client ?? useRelevanContext().clientFor(options.index);
@@ -121,14 +149,20 @@ export function useRelevanSearch(options: UseRelevanSearchOptions = {}): UseRele
   const query = ref(options.initialQuery ?? "");
   const settled = shallowRef<Settled>(NOTHING);
   const isLoading = ref(false);
+  const submission = shallowRef<Submission | undefined>(undefined);
+  const submitted = computed(() => {
+    const trimmed = query.value.trim();
+    return trimmed.length > 0 && submission.value?.query === trimmed;
+  });
 
   const request = computed((): SearchRequest | undefined => {
     const trimmed = query.value.trim();
-    if (trimmed.length === 0) {
+    const minQueryLength = toValue(options.minQueryLength) ?? DEFAULT_MIN_QUERY_LENGTH;
+    if (!submitted.value && !isLongEnough(trimmed, minQueryLength)) {
       return undefined;
     }
     const size = toValue(options.size);
-    const mode = toValue(options.mode);
+    const mode = submitted.value ? "search" : toValue(options.mode);
     const filters = toValue(options.filters);
     return {
       query: trimmed,
@@ -138,8 +172,11 @@ export function useRelevanSearch(options: UseRelevanSearchOptions = {}): UseRele
     };
   });
   // Equal requests give the same key, so a new filters array with the same filters does not search again.
+  // The submit count makes a second submit of the same query a new key.
   const requestKey = computed(() =>
-    request.value === undefined ? undefined : JSON.stringify(request.value),
+    request.value === undefined
+      ? undefined
+      : JSON.stringify([request.value, submitted.value ? submission.value?.count : 0]),
   );
 
   let cancel: (() => void) | undefined;
@@ -157,7 +194,7 @@ export function useRelevanSearch(options: UseRelevanSearchOptions = {}): UseRele
         return;
       }
       isLoading.value = true;
-      cancel = scheduleSearch(client, current, debounceMs, (outcome) => {
+      cancel = scheduleSearch(client, current, submitted.value ? 0 : debounceMs, (outcome) => {
         isLoading.value = false;
         settled.value =
           outcome instanceof Error ? { ...settled.value, error: outcome } : settledOf(outcome);
@@ -169,6 +206,15 @@ export function useRelevanSearch(options: UseRelevanSearchOptions = {}): UseRele
     onScopeDispose(() => {
       cancel?.();
     });
+  }
+
+  function submit(next?: string) {
+    if (next !== undefined) {
+      query.value = next;
+    }
+    const trimmed = query.value.trim();
+    const count = (submission.value?.count ?? 0) + 1;
+    submission.value = trimmed.length === 0 ? undefined : { query: trimmed, count };
   }
 
   function trackClick(hit: SearchHit, position: number) {
@@ -185,6 +231,7 @@ export function useRelevanSearch(options: UseRelevanSearchOptions = {}): UseRele
 
   return {
     query,
+    submit,
     results: computed(() => settled.value.results),
     queryId: computed(() => settled.value.queryId),
     sessionId: computed(() => settled.value.sessionId),

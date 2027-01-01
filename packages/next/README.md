@@ -149,10 +149,10 @@ The server client of [`@relevan-dev/client/server`](https://github.com/relevan-d
 All components are client components with plain props, so a server component can render them. Function props such as `renderHit` work only from a client component.
 
 - `<RelevanProvider route? index? sessionCookie?>` sets the route (default `/api/relevan`), the index, and the cookie choice for the components inside it. Without it, the components use `/api/relevan`.
-- `<SearchBox>` shows suggestions (`mode: "autocomplete"`, 5 by default) as the reader types. A suggestion is a link to its `hrefField` (default `url`). Enter on a suggestion reports the click and opens the link, or calls `onSelect`. Enter with no suggestion picked goes to `{searchPath}?q={query}`, or calls `onSubmit`.
+- `<SearchBox>` shows suggestions (`mode: "autocomplete"`, 5 by default) as the reader types. A suggestion is a link to its `hrefField` (default `url`). Enter on a suggestion reports the click and opens the link, or calls `onSelect`. Enter with no suggestion picked goes to `{searchPath}?q={query}`, or calls `onSubmit`. With neither, it runs a full search in `mode: "search"` and shows its results. The box waits for `minQueryLength` characters (2 by default), and falls back to `mode: "search"` on an index with no autocomplete field.
 - `<SearchResults response>` renders the results of `search()` as links that report their clicks. It takes `hrefField`, `titleField` (default `title`), `snippetField`, `empty`, and `renderHit`.
 - `<ResultLink href queryId objectId position sessionId?>` is one result link, for results that you render with your own markup in a server component.
-- `useRelevanSearch(options)` is `useRelevanSearch` of `@relevan-dev/react` through the route: `query`, `setQuery`, `results`, `queryId`, and `trackClick(hit, position)`.
+- `useRelevanSearch(options)` is `useRelevanSearch` of `@relevan-dev/react` through the route: `query`, `setQuery`, `submit`, `results`, `queryId`, and `trackClick(hit, position)`. It searches in `mode: "autocomplete"` as the reader types, from 2 characters (`minQueryLength`), and `submit()` runs a full search in `mode: "search"`.
 - `useReportConversion()` returns a function that posts a conversion to the route, for a button in the page. Prefer `reportConversion` on the server where you can.
 - `createRelevanRouteClient(options)` returns a client of the `@relevan-dev/client` shape that calls the route. Pass it to `relevanDocSearchProps` of `@relevan-dev/react` for the DocSearch modal, with clicks reported from the server.
 

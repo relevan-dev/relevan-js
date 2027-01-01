@@ -12,6 +12,7 @@ import {
   requestUrl,
   searchHit,
   searchResponse,
+  wait,
 } from "./test-fixtures.js";
 
 const HITS = [
@@ -97,6 +98,38 @@ describe("the components report feedback with no code in the page", () => {
     expect(onSelect).toHaveBeenCalledWith(HITS[1], 1);
   });
 
+  it("<SearchBox> waits for 2 characters, and runs a full search on Enter with no picked suggestion", async () => {
+    const screen = await render(<SearchBox placeholder="Search" />);
+    const input = screen.getByRole("combobox");
+
+    await userEvent.type(input, "r");
+    await wait(300);
+    expect(bodiesTo(fetchMock, "/api/relevan/search")).toEqual([]);
+
+    await userEvent.type(input, "a");
+    await expect
+      .poll(() => bodiesTo(fetchMock, "/api/relevan/search"))
+      .toEqual([{ query: "ra", size: 5, mode: "autocomplete" }]);
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .poll(() => bodiesTo(fetchMock, "/api/relevan/search").at(-1))
+      .toEqual({ query: "ra", size: 5, mode: "search" });
+    await expect.element(screen.getByRole("option", { name: "Rate limits" })).toBeVisible();
+  });
+
+  it("<SearchBox> keeps the mode and the minimum length that the page sets", async () => {
+    const screen = await render(
+      <SearchBox placeholder="Search" mode="search" minQueryLength={1} />,
+    );
+
+    await userEvent.type(screen.getByRole("combobox"), "r");
+
+    await expect
+      .poll(() => bodiesTo(fetchMock, "/api/relevan/search"))
+      .toEqual([{ query: "r", size: 5, mode: "search" }]);
+  });
+
   it("<SearchBox> reports a mouse click on a suggestion", async () => {
     const screen = await render(<SearchBox placeholder="Search" />);
 
@@ -115,14 +148,14 @@ describe("the components report feedback with no code in the page", () => {
       </RelevanProvider>,
     );
 
-    await userEvent.type(screen.getByRole("combobox"), "a");
+    await userEvent.type(screen.getByRole("combobox"), "ab");
     await expect.poll(() => sessionStorage.getItem(ROUTE_SESSION_STORAGE_KEY)).toBe("s-route");
-    await userEvent.type(screen.getByRole("combobox"), "b");
+    await userEvent.type(screen.getByRole("combobox"), "c");
 
     await expect
       .poll(() => bodiesTo(fetchMock, "/api/relevan/search").at(-1))
       .toMatchObject({
-        query: "ab",
+        query: "abc",
         sessionId: "s-route",
       });
     const headers = new Headers(fetchMock.mock.calls.at(-1)?.[1]?.headers);
